@@ -1,0 +1,34 @@
+{
+  "orders": 98330,
+  "note": "全量 98,330 单，R/W 假设线路，S2 假设产能；v1.3 口径 vs v1.4 极速档（均为单起点贪心）",
+  "v1.3极速档": {
+    "wall_s": 162.34,
+    "slot_over": {
+      "capacity": 24.0,
+      "storage": 6777.0
+    },
+    "holding_days_total": 125947,
+    "freight_total": "89960977.90",
+    "holding_cost_total": "629735",
+    "congestion_cost_total": "1164000.0",
+    "on_time": 98180,
+    "late": 150,
+    "unassigned": 0
+  },
+  "v1.4极速档": {
+    "wall_s": 50.22,
+    "slot_over": {
+      "capacity": 24.0,
+      "storage": 6777.0
+    },
+    "holding_days_total": 125947,
+    "freight_total": "89960977.90",
+    "holding_cost_total": "629735",
+    "congestion_cost_total": "1164000.0",
+    "on_time": 98180,
+    "late": 150,
+    "unassigned": 0
+  },
+  "diff_items": 0,
+  "speedup": 3.23
+}
