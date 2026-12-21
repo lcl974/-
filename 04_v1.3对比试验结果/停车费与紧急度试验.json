@@ -1,0 +1,555 @@
+{
+  "meta": {
+    "date": "2026-12-21",
+    "version": "v1.3",
+    "orders_plan": 14469,
+    "assumed_routes": "仅 R 公路 / W 铁路直达假设线路（订单无 S 水路）",
+    "note": "停车费=5 元/台·日待装；无停车费=0（等价早发优先）；假设产能仅验证机制"
+  },
+  "scenarios": {
+    "S2": {
+      "code+停车费5元 imp1": {
+        "elapsed_s": 45.586,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 355.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3979,
+        "holding_days_total": 22565,
+        "freight_total": "10632530.40",
+        "holding_cost_total": "112825",
+        "congestion_cost_total": "558850.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1774892.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3979,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 1260,
+        "trials": [
+          {
+            "mode": "code",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              355.0,
+              11304205.4
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 355.0
+            },
+            "elapsed_s": 44.231,
+            "improve_accepted": 1260,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 45.71,
+        "policy": "mode=code thr=5.0 holding=5 imp=1"
+      },
+      "code无停车费0元 imp1": {
+        "elapsed_s": 68.952,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 725.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 5262,
+        "holding_days_total": 140923,
+        "freight_total": "10683163.45",
+        "holding_cost_total": "0",
+        "congestion_cost_total": "937650.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "3625149.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 5262,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 2961,
+        "trials": [
+          {
+            "mode": "code",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              725.0,
+              11620813.45
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 725.0
+            },
+            "elapsed_s": 67.678,
+            "improve_accepted": 2961,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 69.09,
+        "policy": "mode=code thr=5.0 holding=0 imp=1"
+      },
+      "code+停车费5元 imp2": {
+        "elapsed_s": 69.36,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 353.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3757,
+        "holding_days_total": 22469,
+        "freight_total": "10632115.65",
+        "holding_cost_total": "112345",
+        "congestion_cost_total": "418350.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1764864.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3757,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 1697,
+        "trials": [
+          {
+            "mode": "code",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              353.0,
+              11162810.65
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 353.0
+            },
+            "elapsed_s": 68.066,
+            "improve_accepted": 1697,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 69.52,
+        "policy": "mode=code thr=5.0 holding=5 imp=2"
+      },
+      "urgency(5天)+停车费 imp1": {
+        "elapsed_s": 44.361,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 359.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3807,
+        "holding_days_total": 23157,
+        "freight_total": "10635431.50",
+        "holding_cost_total": "115785",
+        "congestion_cost_total": "555050.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1794704.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3807,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 1366,
+        "trials": [
+          {
+            "mode": "urgency",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              359.0,
+              11306266.5
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 359.0
+            },
+            "elapsed_s": 43.013,
+            "improve_accepted": 1366,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 44.49,
+        "policy": "mode=urgency thr=5 holding=5 imp=1"
+      },
+      "urgency(5天)+停车费 imp2": {
+        "elapsed_s": 66.301,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 358.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3743,
+        "holding_days_total": 23040,
+        "freight_total": "10634558.95",
+        "holding_cost_total": "115200",
+        "congestion_cost_total": "521950.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1789692.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3743,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 1721,
+        "trials": [
+          {
+            "mode": "urgency",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              358.0,
+              11271708.95
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 358.0
+            },
+            "elapsed_s": 64.885,
+            "improve_accepted": 1721,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 66.42,
+        "policy": "mode=urgency thr=5 holding=5 imp=2"
+      },
+      "urgency(3天)+停车费 imp1": {
+        "elapsed_s": 44.037,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 359.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3810,
+        "holding_days_total": 23066,
+        "freight_total": "10635230.55",
+        "holding_cost_total": "115330",
+        "congestion_cost_total": "559250.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1794704.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3810,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 1244,
+        "trials": [
+          {
+            "mode": "urgency",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              359.0,
+              11309810.55
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 359.0
+            },
+            "elapsed_s": 42.675,
+            "improve_accepted": 1244,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 44.19,
+        "policy": "mode=urgency thr=3 holding=5 imp=1"
+      },
+      "urgency(7天)+停车费 imp1": {
+        "elapsed_s": 47.335,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 361.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3812,
+        "holding_days_total": 22796,
+        "freight_total": "10655235.70",
+        "holding_cost_total": "113980",
+        "congestion_cost_total": "578600.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1805266.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3812,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 1385,
+        "trials": [
+          {
+            "mode": "urgency",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              361.0,
+              11347815.7
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 361.0
+            },
+            "elapsed_s": 45.908,
+            "improve_accepted": 1385,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 47.47,
+        "policy": "mode=urgency thr=7 holding=5 imp=1"
+      }
+    },
+    "S3": {
+      "code+停车费5元 imp1": {
+        "elapsed_s": 61.273,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 2040.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 8792,
+        "holding_days_total": 35791,
+        "freight_total": "10706040.20",
+        "holding_cost_total": "178955",
+        "congestion_cost_total": "873550.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "10199820.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 8792,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 2528,
+        "trials": [
+          {
+            "mode": "code",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              2040.0,
+              11758545.2
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 2040.0
+            },
+            "elapsed_s": 59.938,
+            "improve_accepted": 2528,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 61.41,
+        "policy": "mode=code thr=5.0 holding=5 imp=1"
+      },
+      "code无停车费0元 imp1": {
+        "elapsed_s": 71.072,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 2349.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 9218,
+        "holding_days_total": 127350,
+        "freight_total": "10759854.25",
+        "holding_cost_total": "0",
+        "congestion_cost_total": "1122000.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "11744139.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 9218,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 3647,
+        "trials": [
+          {
+            "mode": "code",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              2349.0,
+              11881854.25
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 2349.0
+            },
+            "elapsed_s": 69.674,
+            "improve_accepted": 3647,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 71.23,
+        "policy": "mode=code thr=5.0 holding=0 imp=1"
+      },
+      "code+停车费5元 imp2": {
+        "elapsed_s": 108.435,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 1936.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 8600,
+        "holding_days_total": 35513,
+        "freight_total": "10704844.40",
+        "holding_cost_total": "177565",
+        "congestion_cost_total": "808250.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "9680004.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 8600,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 3383,
+        "trials": [
+          {
+            "mode": "code",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              1936.0,
+              11690659.4
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 1936.0
+            },
+            "elapsed_s": 107.186,
+            "improve_accepted": 3383,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 108.59,
+        "policy": "mode=code thr=5.0 holding=5 imp=2"
+      },
+      "urgency(5天)+停车费 imp1": {
+        "elapsed_s": 68.574,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 28.0,
+          "storage": 2219.0
+        },
+        "with_overflow_capacity": 31,
+        "with_overflow_storage": 8847,
+        "holding_days_total": 37956,
+        "freight_total": "10734008.50",
+        "holding_cost_total": "189780",
+        "congestion_cost_total": "919400.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "11234488.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 8847,
+          "CAPACITY_OVERFLOW": 31,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 2957,
+        "trials": [
+          {
+            "mode": "urgency",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              2247.0,
+              11843188.5
+            ],
+            "slot_over": {
+              "capacity": 28.0,
+              "storage": 2219.0
+            },
+            "elapsed_s": 67.366,
+            "improve_accepted": 2957,
+            "widen_fixed": 0,
+            "reserve_slots": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16,
+        "wall_s": 68.76,
+        "policy": "mode=urgency thr=5 holding=5 imp=1"
+      }
+    }
+  }
+}

@@ -5,8 +5,8 @@
 数据与口径
 - 订单：`03_订单数据/OMNI订单_20261221.csv`（98,330 单）；
   **计划池 = order_state ∈ {A, L}（未发运）→ 14,469 单**，与系统「计划编制」同口径。
-- 线路：数据包只有订单、没有 RCD/TPL 主表 → 按订单 OD 构造 3 条**假设直达线路**
-  （R 公路 / W 铁路 / S 水路），里程取 `solverbox/data/城市间里程_20261202.csv`。
+- 线路：数据包只有订单、没有 RCD/TPL 主表 → 按订单 OD 构造 **2 条假设直达线路**
+  （R 公路 / W 铁路；订单 order_real_mode 实际只有这 2 种，无 S 水路），里程取 `solverbox/data/城市间里程_20261202.csv`。
 - 产能/库容：数据包没有点线表 → 按 `build_assumed_limits` 的规则生成**假设承载配置**
   （只为验证机制：紧张度排序 / 拥挤加价 / 城市兜底 / 库容 / 缺口清单）。
 - 本脚本输出的是「机制验证 + 对比」用数，**不代表真实业务方案**。
@@ -49,10 +49,10 @@ CST = timezone(timedelta(hours=8))
 # 假设线路参数：方式 → (速度 km/天, 固定附加天数, 单价 元/km)
 HYPOTHETICAL_MODES = {
     "R": (800.0, 0.0, 1.60),
-    "W": (550.0, 0.5, 0.95),
-    "S": (350.0, 1.0, 0.75),
+    "W": (550.0, 0.5, 0.95),
 }
-MODE_CN = {"R": "公路", "W": "铁路", "S": "水路"}
+MODE_CN = {"R": "公路", "W": "铁路"}
+ROUTE_MODES = ("R", "W")       # 与订单 order_real_mode 实际取值一致（无 S）
 
 
 def load_km() -> dict:
@@ -76,7 +76,7 @@ def route_for(row: dict, mode: str, km_map: dict) -> Route:
     km = km if km > 0 else 50.0
     speed, extra, rate = HYPOTHETICAL_MODES[mode]
     otd = max(0.5, round((km / speed + extra) * 2) / 2)
-    cost = round(km * rate + (150.0 if mode == "W" else (250.0 if mode == "S" else 0.0)), 2)
+    cost = round(km * rate + (150.0 if mode == "W" else 0.0), 2)
     seg = Segment(seq=1, line_code="", src_name=row["order_src_wh_name"],
                   src_city=row["order_src_city"], dest_name=row["order_dest_wh_name"],
                   dest_city=row["order_dest_city"], trans_mode=mode,
@@ -91,7 +91,7 @@ def build_order_routes(rows: list[dict], km_map: dict) -> list[tuple]:
     pairs = []
     for r in rows:
         o = Order.from_mapping(r)
-        routes = [route_for(r, m, km_map) for m in ("R", "W", "S")]
+        routes = [route_for(r, m, km_map) for m in ROUTE_MODES]
         pairs.append((o, routes))
     return pairs
 
@@ -259,7 +259,7 @@ def main():
             "date": "2026-12-21",
             "csv": str(CSV_PATH.name), "rows_all": len(all_rows),
             "plan_pool": "order_state in {A,L}", "orders_plan": len(plan_rows),
-            "assumed_routes": "per OD: R/W/S 直达假设线路（里程→otd/成本，见脚本 HYPOTHETICAL_MODES）",
+            "assumed_routes": "per OD: R/W 直达假设线路（公路/铁路，与订单 order_real_mode 一致；里程→otd/成本见 HYPOTHETICAL_MODES）",
             "limits_meta": limits_meta,
             "note": "假设路网+假设产能配置，仅验证算法机制，不代表真实业务方案",
         },

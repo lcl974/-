@@ -5,7 +5,7 @@
     "rows_all": 98330,
     "plan_pool": "order_state in {A,L}",
     "orders_plan": 14469,
-    "assumed_routes": "per OD: R/W/S 直达假设线路（里程→otd/成本，见脚本 HYPOTHETICAL_MODES）",
+    "assumed_routes": "per OD: R/W 直达假设线路（公路/铁路，与订单 order_real_mode 一致；里程→otd/成本见 HYPOTHETICAL_MODES）",
     "limits_meta": {
       "gap_city": "厦门市",
       "city_fallback_src_whs": [
@@ -30,7 +30,7 @@
         },
         {
           "pool": "city-point:连云港市",
-          "peak": 1104.0
+          "peak": 1077.0
         },
         {
           "pool": "city-road:连云港市",
@@ -38,7 +38,7 @@
         },
         {
           "pool": "city-point:上海市",
-          "peak": 510.0
+          "peak": 629.0
         },
         {
           "pool": "point:全品牌SMPVSMIL占杨库",
@@ -56,11 +56,11 @@
         },
         {
           "pool": "storage:宁德VDC",
-          "peak": 713.0
+          "peak": 716.0
         },
         {
           "pool": "storage:全品牌SMPVSMIL占杨库",
-          "peak": 685.0
+          "peak": 714.0
         },
         {
           "pool": "storage:全品牌SMIL郑州名威库",
@@ -69,7 +69,7 @@
       ]
     },
     "note": "假设路网+假设产能配置，仅验证算法机制，不代表真实业务方案",
-    "total_elapsed_s": 55.1
+    "total_elapsed_s": 62.3
   },
   "scenarios": {
     "S1_无产能数据": {
@@ -84,18 +84,55 @@
           "unassigned_pct": 0.0,
           "with_overflow_capacity": 0,
           "with_overflow_storage": 0,
+          "over_cap_units_total": 0.0,
+          "over_storage_units_total": 0.0,
           "late_hours_total": 21.8,
-          "holding_days_total": 9171,
-          "freight_total": "10071642.15",
-          "holding_cost_total": "45855",
+          "holding_days_total": 9359,
+          "freight_total": "10620239.15",
+          "holding_cost_total": "46795",
           "congestion_cost_total": "0",
           "late_penalty_total": "1002179.8800",
-          "overflow_penalty_total": "0.0",
-          "total_cost": "11119677.0300",
+          "overflow_penalty_total": "0",
+          "total_cost": "11669214.0300",
           "reasons": {
             "LATE_DEADLINE": 1
           },
-          "elapsed_s": 13.457
+          "solver": "v1.3",
+          "trial": "tightness",
+          "trials": [
+            {
+              "mode": "tightness",
+              "objective": [
+                0,
+                1,
+                21.7988,
+                0.0,
+                10667034.15
+              ],
+              "slot_over": {
+                "capacity": 0.0,
+                "storage": 0.0
+              },
+              "elapsed_s": 17.665,
+              "improve_accepted": 0,
+              "widen_fixed": 0,
+              "reserve_slots": 0
+            }
+          ],
+          "improve_accepted": 0,
+          "widen_fixed": 0,
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 0.0
+          },
+          "reserve_rigid": false,
+          "reserve_slots": 0,
+          "candidate_trim": {
+            "orders_trimmed": 0,
+            "dropped_routes": 0,
+            "by_reason": {}
+          },
+          "elapsed_s": 19.191
         },
         "data_gaps": [
           {
@@ -103,399 +140,399 @@
             "level": "city_road",
             "key": "city-road:上海市",
             "fallback": "",
-            "hits": 3734
+            "hits": 1098
           },
           {
             "kind": "capacity",
             "level": "city_road",
             "key": "city-road:南京市",
             "fallback": "",
-            "hits": 17506
+            "hits": 5211
           },
           {
             "kind": "capacity",
             "level": "city_road",
             "key": "city-road:厦门市",
             "fallback": "",
-            "hits": 11
+            "hits": 3
           },
           {
             "kind": "capacity",
             "level": "city_road",
             "key": "city-road:天津市",
             "fallback": "",
-            "hits": 10
+            "hits": 3
           },
           {
             "kind": "capacity",
             "level": "city_road",
             "key": "city-road:宁德市",
             "fallback": "",
-            "hits": 7506
+            "hits": 2220
           },
           {
             "kind": "capacity",
             "level": "city_road",
             "key": "city-road:滁州市",
             "fallback": "",
-            "hits": 5805
+            "hits": 1797
           },
           {
             "kind": "capacity",
             "level": "city_road",
             "key": "city-road:连云港市",
             "fallback": "",
-            "hits": 15244
+            "hits": 4050
           },
           {
             "kind": "capacity",
             "level": "city_road",
             "key": "city-road:郑州市",
             "fallback": "",
-            "hits": 88416
+            "hits": 24652
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMIL天津海嘉码头",
             "fallback": "city-point:天津市",
-            "hits": 6486
+            "hits": 1045
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPVSMIL南京大桥前置库",
             "fallback": "",
-            "hits": 29
+            "hits": 5
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPVSMIL汊河库",
             "fallback": "city-point:滁州市",
-            "hits": 6002
+            "hits": 1045
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPVSMIL滁州汊河正阳库",
             "fallback": "city-point:滁州市",
-            "hits": 10174
+            "hits": 1950
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPVSMIL肖庄三库",
             "fallback": "city-point:郑州市",
-            "hits": 608
+            "hits": 80
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPVSMIL赛车场二库",
             "fallback": "city-point:郑州市",
-            "hits": 38
+            "hits": 5
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPVSMIL赛车场库",
             "fallback": "city-point:郑州市",
-            "hits": 2887
+            "hits": 710
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV临港总库",
             "fallback": "city-point:上海市",
-            "hits": 2585
+            "hits": 275
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV南京葛塘库",
             "fallback": "city-point:南京市",
-            "hits": 12627
+            "hits": 2300
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV经南库",
             "fallback": "city-point:郑州市",
-            "hits": 10877
+            "hits": 1570
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV连云港大港库",
             "fallback": "city-point:连云港市",
-            "hits": 40423
+            "hits": 6750
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV郑州VDC郑州陇海库",
             "fallback": "",
-            "hits": 29474
+            "hits": 5010
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV郑州华夏库",
             "fallback": "",
-            "hits": 15052
+            "hits": 2260
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV郑州名威二库",
             "fallback": "city-point:郑州市",
-            "hits": 27928
+            "hits": 4450
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV郑州圃田站台库",
             "fallback": "city-point:郑州市",
-            "hits": 3787
+            "hits": 580
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV郑州康达三库",
             "fallback": "city-point:郑州市",
-            "hits": 46689
+            "hits": 7245
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV郑州总库",
             "fallback": "city-point:郑州市",
-            "hits": 4515
+            "hits": 1001
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:SMPV郑州杨桥大道宇光库",
             "fallback": "city-point:郑州市",
-            "hits": 2987
+            "hits": 805
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:上海南港码头",
             "fallback": "",
-            "hits": 95
+            "hits": 15
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:中远630堆场",
             "fallback": "city-point:上海市",
-            "hits": 8327
+            "hits": 1400
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:全品牌SMIL上海东辰二库",
             "fallback": "",
-            "hits": 6
+            "hits": 4
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:全品牌SMIL凯天库",
             "fallback": "city-point:南京市",
-            "hits": 6144
+            "hits": 1015
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:全品牌SMIL南京天瑞库",
             "fallback": "city-point:南京市",
-            "hits": 3343
+            "hits": 585
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:全品牌SMIL南京申岳库",
             "fallback": "city-point:南京市",
-            "hits": 15737
+            "hits": 2814
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:全品牌SMIL郑州名威库",
             "fallback": "city-point:郑州市",
-            "hits": 38421
+            "hits": 6175
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:全品牌SMIL郑州陆港库",
             "fallback": "city-point:郑州市",
-            "hits": 17481
+            "hits": 2670
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:全品牌SMPVSMIL占杨库",
             "fallback": "city-point:郑州市",
-            "hits": 64080
+            "hits": 10365
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:全品牌上海海通滚装码头-S",
             "fallback": "city-point:上海市",
-            "hits": 32605
+            "hits": 6620
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:全品牌太仓国际集装箱码头",
             "fallback": "city-point:上海市",
-            "hits": 29
+            "hits": 5
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:南京VDC",
             "fallback": "city-point:南京市",
-            "hits": 11095
+            "hits": 1875
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:南沙港",
             "fallback": "city-point:广州市",
-            "hits": 145
+            "hits": 25
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:厦门",
             "fallback": "city-point:厦门市",
-            "hits": 29
+            "hits": 5
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:厦门现代码头有限公司",
             "fallback": "city-point:厦门市",
-            "hits": 35124
+            "hits": 6800
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:大桥站",
             "fallback": "city-point:南京市",
-            "hits": 605
+            "hits": 95
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:天津市区",
             "fallback": "city-point:天津市",
-            "hits": 29
+            "hits": 5
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:宁德VDC",
             "fallback": "city-point:宁德市",
-            "hits": 21274
+            "hits": 3700
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:江山二库",
             "fallback": "city-point:上海市",
-            "hits": 8083
+            "hits": 1755
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:江山库",
             "fallback": "",
-            "hits": 2129
+            "hits": 375
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:海通太仓码头",
             "fallback": "city-point:苏州市",
-            "hits": 3752
+            "hits": 964
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:烟台港滚装码头公司",
             "fallback": "city-point:烟台市",
-            "hits": 6293
+            "hits": 1035
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:艺辉物流",
             "fallback": "city-point:厦门市",
-            "hits": 7326
+            "hits": 1270
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:连云港东方港务分公司（东泰码头）",
             "fallback": "city-point:连云港市",
-            "hits": 320431
+            "hits": 50790
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:郑州-COSCO-圃田海铁（中铁联集）",
             "fallback": "city-point:郑州市",
-            "hits": 61
+            "hits": 10
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:郑州保税区库",
             "fallback": "city-point:郑州市",
-            "hits": 18928
+            "hits": 3220
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:郑州圃田站",
             "fallback": "city-point:郑州市",
-            "hits": 693
+            "hits": 120
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:郑州螺蚔库",
             "fallback": "city-point:郑州市",
-            "hits": 12891
+            "hits": 2090
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:青岛中远-黄岛装箱点",
             "fallback": "city-point:青岛市",
-            "hits": 9019
+            "hits": 1555
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:龙潭港",
             "fallback": "city-point:上海市",
-            "hits": 1225
+            "hits": 230
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:龙潭集装公司",
             "fallback": "",
-            "hits": 8
+            "hits": 5
           },
           {
             "kind": "storage",
@@ -821,12 +858,12 @@
           }
         ],
         "fallbacks": [],
-        "elapsed_s": 13.457
+        "elapsed_s": 19.191
       }
     },
     "S2_假设产能": {
       "v10_baseline": {
-        "elapsed_s": 1.635,
+        "elapsed_s": 2.43,
         "orders": 14469,
         "shape": {
           "assigned": 14468,
@@ -845,22 +882,59 @@
           "on_time_pct": 99.993,
           "late_pct": 0.007,
           "unassigned_pct": 0.0,
-          "with_overflow_capacity": 68,
-          "with_overflow_storage": 1071,
+          "with_overflow_capacity": 427,
+          "with_overflow_storage": 8734,
+          "over_cap_units_total": 35.0,
+          "over_storage_units_total": 1005.0,
           "late_hours_total": 21.8,
-          "holding_days_total": 21953,
-          "freight_total": "10142530.75",
-          "holding_cost_total": "109765",
-          "congestion_cost_total": "87300.0",
+          "holding_days_total": 21028,
+          "freight_total": "10645890.35",
+          "holding_cost_total": "105140",
+          "congestion_cost_total": "468550.0",
           "late_penalty_total": "1002179.8800",
-          "overflow_penalty_total": "512280000.0",
-          "total_cost": "523621775.6300",
+          "overflow_penalty_total": "5200624.0000",
+          "total_cost": "17422384.2300",
           "reasons": {
-            "STORAGE_OVERFLOW": 1071,
-            "CAPACITY_OVERFLOW": 68,
+            "STORAGE_OVERFLOW": 8734,
+            "CAPACITY_OVERFLOW": 427,
             "LATE_DEADLINE": 1
           },
-          "elapsed_s": 37.184
+          "solver": "v1.3",
+          "trial": "tightness",
+          "trials": [
+            {
+              "mode": "tightness",
+              "objective": [
+                0,
+                1,
+                21.7988,
+                1040.0,
+                11219580.35
+              ],
+              "slot_over": {
+                "capacity": 35.0,
+                "storage": 1005.0
+              },
+              "elapsed_s": 33.726,
+              "improve_accepted": 0,
+              "widen_fixed": 0,
+              "reserve_slots": 0
+            }
+          ],
+          "improve_accepted": 0,
+          "widen_fixed": 0,
+          "slot_over": {
+            "capacity": 35.0,
+            "storage": 1005.0
+          },
+          "reserve_rigid": false,
+          "reserve_slots": 0,
+          "candidate_trim": {
+            "orders_trimmed": 0,
+            "dropped_routes": 0,
+            "by_reason": {}
+          },
+          "elapsed_s": 35.015
         },
         "data_gaps": [
           {
@@ -868,56 +942,56 @@
             "level": "city_road",
             "key": "city-road:南京市",
             "fallback": "",
-            "hits": 17506
+            "hits": 5211
           },
           {
             "kind": "capacity",
             "level": "city_road",
             "key": "city-road:天津市",
             "fallback": "",
-            "hits": 10
+            "hits": 3
           },
           {
             "kind": "capacity",
             "level": "city_road",
             "key": "city-road:宁德市",
             "fallback": "",
-            "hits": 7506
+            "hits": 2220
           },
           {
             "kind": "capacity",
             "level": "city_road",
             "key": "city-road:滁州市",
             "fallback": "",
-            "hits": 5805
+            "hits": 1797
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:厦门",
             "fallback": "city-point:厦门市",
-            "hits": 29
+            "hits": 5
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:厦门现代码头有限公司",
             "fallback": "city-point:厦门市",
-            "hits": 35124
+            "hits": 6800
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:江山库",
             "fallback": "",
-            "hits": 2129
+            "hits": 375
           },
           {
             "kind": "capacity",
             "level": "warehouse",
             "key": "point:艺辉物流",
             "fallback": "city-point:厦门市",
-            "hits": 7326
+            "hits": 1270
           },
           {
             "kind": "storage",
@@ -1053,7 +1127,7 @@
             "hits": 1
           }
         ],
-        "elapsed_s": 37.184
+        "elapsed_s": 35.015
       }
     }
   },
@@ -1075,12 +1149,18 @@
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
-        "total_cost": "37.0",
-        "reasons": [],
-        "detail": "到港待装 1 天",
-        "worst_overflow": null
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
+        "reasons": [
+          "STORAGE_OVERFLOW"
+        ],
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
+        "worst_overflow": [
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
+        ]
       },
       {
         "order_code": "M2106789364",
@@ -1098,12 +1178,18 @@
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
-        "total_cost": "37.0",
-        "reasons": [],
-        "detail": "到港待装 1 天",
-        "worst_overflow": null
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
+        "reasons": [
+          "STORAGE_OVERFLOW"
+        ],
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
+        "worst_overflow": [
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
+        ]
       },
       {
         "order_code": "M2106789368",
@@ -1121,12 +1207,18 @@
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
-        "total_cost": "37.0",
-        "reasons": [],
-        "detail": "到港待装 1 天",
-        "worst_overflow": null
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
+        "reasons": [
+          "STORAGE_OVERFLOW"
+        ],
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
+        "worst_overflow": [
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
+        ]
       },
       {
         "order_code": "M2106789370",
@@ -1144,150 +1236,192 @@
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
-        "total_cost": "37.0",
-        "reasons": [],
-        "detail": "到港待装 1 天",
-        "worst_overflow": null
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
+        "reasons": [
+          "STORAGE_OVERFLOW"
+        ],
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
+        "worst_overflow": [
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
+        ]
       },
       {
         "order_code": "M2106789374",
         "status": "ON_TIME",
         "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
         "trans_mode": "R",
-        "dispatch": "2026-11-06T09:28:09.609000",
-        "arrival": "2026-11-06T21:28:09.609000",
+        "dispatch": "2026-11-07T09:28:09.609000",
+        "arrival": "2026-11-07T21:28:09.609000",
         "deadline": "2026-11-08T08:00:00",
-        "shifted_days": 858,
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 2,
+        "holding_days": 1,
         "freight": "32.0",
-        "holding_cost": "10",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
-        "total_cost": "42.0",
-        "reasons": [],
-        "detail": "到港待装 2 天",
-        "worst_overflow": null
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
+        "reasons": [
+          "STORAGE_OVERFLOW"
+        ],
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
+        "worst_overflow": [
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
+        ]
       },
       {
         "order_code": "M2106789375",
         "status": "ON_TIME",
         "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
         "trans_mode": "R",
-        "dispatch": "2026-11-06T09:28:11.531000",
-        "arrival": "2026-11-06T21:28:11.531000",
+        "dispatch": "2026-11-07T09:28:11.531000",
+        "arrival": "2026-11-07T21:28:11.531000",
         "deadline": "2026-11-08T08:00:00",
-        "shifted_days": 858,
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 2,
+        "holding_days": 1,
         "freight": "32.0",
-        "holding_cost": "10",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
-        "total_cost": "42.0",
-        "reasons": [],
-        "detail": "到港待装 2 天",
-        "worst_overflow": null
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
+        "reasons": [
+          "STORAGE_OVERFLOW"
+        ],
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
+        "worst_overflow": [
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
+        ]
       },
       {
         "order_code": "M2106789377",
         "status": "ON_TIME",
         "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
         "trans_mode": "R",
-        "dispatch": "2026-11-06T09:28:15.640000",
-        "arrival": "2026-11-06T21:28:15.640000",
+        "dispatch": "2026-11-07T09:28:15.640000",
+        "arrival": "2026-11-07T21:28:15.640000",
         "deadline": "2026-11-08T08:00:00",
-        "shifted_days": 858,
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 2,
+        "holding_days": 1,
         "freight": "32.0",
-        "holding_cost": "10",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
-        "total_cost": "42.0",
-        "reasons": [],
-        "detail": "到港待装 2 天",
-        "worst_overflow": null
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
+        "reasons": [
+          "STORAGE_OVERFLOW"
+        ],
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
+        "worst_overflow": [
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
+        ]
       },
       {
         "order_code": "M2106789382",
         "status": "ON_TIME",
         "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
         "trans_mode": "R",
-        "dispatch": "2026-11-06T09:33:41.943000",
-        "arrival": "2026-11-06T21:33:41.943000",
+        "dispatch": "2026-11-07T09:33:41.943000",
+        "arrival": "2026-11-07T21:33:41.943000",
         "deadline": "2026-11-08T08:00:00",
-        "shifted_days": 858,
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 2,
+        "holding_days": 1,
         "freight": "32.0",
-        "holding_cost": "10",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
-        "total_cost": "42.0",
-        "reasons": [],
-        "detail": "到港待装 2 天",
-        "worst_overflow": null
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
+        "reasons": [
+          "STORAGE_OVERFLOW"
+        ],
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
+        "worst_overflow": [
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
+        ]
       },
       {
         "order_code": "M2106789384",
         "status": "ON_TIME",
         "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
         "trans_mode": "R",
-        "dispatch": "2026-11-06T09:33:45.553000",
-        "arrival": "2026-11-06T21:33:45.553000",
+        "dispatch": "2026-11-07T09:33:45.553000",
+        "arrival": "2026-11-07T21:33:45.553000",
         "deadline": "2026-11-08T08:00:00",
-        "shifted_days": 858,
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 2,
+        "holding_days": 1,
         "freight": "32.0",
-        "holding_cost": "10",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
-        "total_cost": "42.0",
-        "reasons": [],
-        "detail": "到港待装 2 天",
-        "worst_overflow": null
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
+        "reasons": [
+          "STORAGE_OVERFLOW"
+        ],
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
+        "worst_overflow": [
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
+        ]
       },
       {
         "order_code": "M2106789387",
         "status": "ON_TIME",
         "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
         "trans_mode": "R",
-        "dispatch": "2026-11-06T09:33:17.240000",
-        "arrival": "2026-11-06T21:33:17.240000",
+        "dispatch": "2026-11-07T09:33:17.240000",
+        "arrival": "2026-11-07T21:33:17.240000",
         "deadline": "2026-11-08T08:00:00",
-        "shifted_days": 858,
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 2,
+        "holding_days": 1,
         "freight": "32.0",
-        "holding_cost": "10",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
-        "total_cost": "42.0",
-        "reasons": [],
-        "detail": "到港待装 2 天",
-        "worst_overflow": null
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
+        "reasons": [
+          "STORAGE_OVERFLOW"
+        ],
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
+        "worst_overflow": [
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
+        ]
       }
     ],
     "late5": [
@@ -1308,7 +1442,7 @@
         "late_penalty": "1002179.8800",
         "overflow_capacity": 0.0,
         "overflow_storage": 0.0,
-        "overflow_penalty": "0.0",
+        "overflow_penalty": "0",
         "total_cost": "1003674.2800",
         "reasons": [
           "LATE_DEADLINE"
@@ -1319,148 +1453,148 @@
     ],
     "overflow5": [
       {
-        "order_code": "MA26082042C",
+        "order_code": "M2106789351",
         "status": "ON_TIME",
-        "rcd": "HYPO|SMPV郑州VDC郑州陇海库|连云港东方港务分公司（东泰码头）|S",
-        "trans_mode": "S",
-        "dispatch": "2026-11-06T06:24:56.557000",
-        "arrival": "2026-11-10T18:24:56.557000",
-        "deadline": "2026-11-13T08:00:00",
-        "shifted_days": 77,
+        "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
+        "trans_mode": "R",
+        "dispatch": "2026-11-07T09:28:03.640000",
+        "arrival": "2026-11-07T21:28:03.640000",
+        "deadline": "2026-11-08T08:00:00",
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 3,
-        "freight": "1150.0",
-        "holding_cost": "15",
+        "holding_days": 1,
+        "freight": "32.0",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 177.0,
-        "overflow_penalty": "885000.0",
-        "total_cost": "886165.0",
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
         "reasons": [
           "STORAGE_OVERFLOW"
         ],
-        "detail": "超库容 177 台·日；最紧池 storage:连云港东方港务分公司（东泰码头）@2026-11-12 超 177；到港待装 3 天",
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
         "worst_overflow": [
-          177.0,
-          "storage:连云港东方港务分公司（东泰码头）",
-          "2026-11-12"
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
         ]
       },
       {
-        "order_code": "MA2609240VD",
+        "order_code": "M2106789364",
         "status": "ON_TIME",
-        "rcd": "HYPO|SMPV郑州华夏库|连云港东方港务分公司（东泰码头）|S",
-        "trans_mode": "S",
-        "dispatch": "2026-10-11T11:02:40.405000",
-        "arrival": "2026-10-15T23:02:40.405000",
-        "deadline": "2026-11-13T08:00:00",
-        "shifted_days": 17,
+        "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
+        "trans_mode": "R",
+        "dispatch": "2026-11-07T09:34:28.912000",
+        "arrival": "2026-11-07T21:34:28.912000",
+        "deadline": "2026-11-08T08:00:00",
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 29,
-        "freight": "1150.0",
-        "holding_cost": "145",
+        "holding_days": 1,
+        "freight": "32.0",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 172.0,
-        "overflow_penalty": "860000.0",
-        "total_cost": "861295.0",
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
         "reasons": [
           "STORAGE_OVERFLOW"
         ],
-        "detail": "超库容 172 台·日；最紧池 storage:连云港东方港务分公司（东泰码头）@2026-11-12 超 172；到港待装 29 天",
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
         "worst_overflow": [
-          172.0,
-          "storage:连云港东方港务分公司（东泰码头）",
-          "2026-11-12"
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
         ]
       },
       {
-        "order_code": "MA260924124",
+        "order_code": "M2106789368",
         "status": "ON_TIME",
-        "rcd": "HYPO|SMPV郑州华夏库|连云港东方港务分公司（东泰码头）|S",
-        "trans_mode": "S",
-        "dispatch": "2026-10-11T11:03:38.319000",
-        "arrival": "2026-10-15T23:03:38.319000",
-        "deadline": "2026-11-13T08:00:00",
-        "shifted_days": 17,
+        "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
+        "trans_mode": "R",
+        "dispatch": "2026-11-07T09:33:34.443000",
+        "arrival": "2026-11-07T21:33:34.443000",
+        "deadline": "2026-11-08T08:00:00",
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 29,
-        "freight": "1150.0",
-        "holding_cost": "145",
+        "holding_days": 1,
+        "freight": "32.0",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 173.0,
-        "overflow_penalty": "865000.0",
-        "total_cost": "866295.0",
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
         "reasons": [
           "STORAGE_OVERFLOW"
         ],
-        "detail": "超库容 173 台·日；最紧池 storage:连云港东方港务分公司（东泰码头）@2026-11-12 超 173；到港待装 29 天",
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
         "worst_overflow": [
-          173.0,
-          "storage:连云港东方港务分公司（东泰码头）",
-          "2026-11-12"
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
         ]
       },
       {
-        "order_code": "MA2609241AK",
+        "order_code": "M2106789370",
         "status": "ON_TIME",
-        "rcd": "HYPO|全品牌SMPVSMIL占杨库|连云港东方港务分公司（东泰码头）|S",
-        "trans_mode": "S",
-        "dispatch": "2026-11-08T11:09:17.726000",
-        "arrival": "2026-11-10T23:09:17.726000",
-        "deadline": "2026-11-13T08:00:00",
-        "shifted_days": 45,
+        "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
+        "trans_mode": "R",
+        "dispatch": "2026-11-07T09:33:38.381000",
+        "arrival": "2026-11-07T21:33:38.381000",
+        "deadline": "2026-11-08T08:00:00",
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 3,
-        "freight": "664.0",
-        "holding_cost": "15",
+        "holding_days": 1,
+        "freight": "32.0",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 174.0,
-        "overflow_penalty": "870000.0",
-        "total_cost": "870679.0",
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
         "reasons": [
           "STORAGE_OVERFLOW"
         ],
-        "detail": "超库容 174 台·日；最紧池 storage:连云港东方港务分公司（东泰码头）@2026-11-12 超 174；到港待装 3 天",
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
         "worst_overflow": [
-          174.0,
-          "storage:连云港东方港务分公司（东泰码头）",
-          "2026-11-12"
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
         ]
       },
       {
-        "order_code": "MA2609242QP",
+        "order_code": "M2106789374",
         "status": "ON_TIME",
-        "rcd": "HYPO|全品牌SMPVSMIL占杨库|连云港东方港务分公司（东泰码头）|S",
-        "trans_mode": "S",
-        "dispatch": "2026-11-08T11:49:03.062000",
-        "arrival": "2026-11-10T23:49:03.062000",
-        "deadline": "2026-11-13T08:00:00",
-        "shifted_days": 45,
+        "rcd": "HYPO|SMPV临港总库|全品牌上海海通滚装码头-S|R",
+        "trans_mode": "R",
+        "dispatch": "2026-11-07T09:28:09.609000",
+        "arrival": "2026-11-07T21:28:09.609000",
+        "deadline": "2026-11-08T08:00:00",
+        "shifted_days": 859,
         "late_hours": 0.0,
-        "holding_days": 3,
-        "freight": "664.0",
-        "holding_cost": "15",
+        "holding_days": 1,
+        "freight": "32.0",
+        "holding_cost": "5",
         "congestion_cost": "0",
         "late_penalty": "0",
         "overflow_capacity": 0.0,
-        "overflow_storage": 175.0,
-        "overflow_penalty": "875000.0",
-        "total_cost": "875679.0",
+        "overflow_storage": 0.3462,
+        "overflow_penalty": "1731.0000",
+        "total_cost": "1768.0000",
         "reasons": [
           "STORAGE_OVERFLOW"
         ],
-        "detail": "超库容 175 台·日；最紧池 storage:连云港东方港务分公司（东泰码头）@2026-11-12 超 175；到港待装 3 天",
+        "detail": "超库容 0 台·日；最紧池 ResourceCapacity(key='storage:SMPV临港总库', scope='STORAGE', limit=50.0, unit='R', source='', start_date='', end_date='', priority=0.0)@2026-10-24 超 2；到港待装 1 天",
         "worst_overflow": [
-          175.0,
-          "storage:连云港东方港务分公司（东泰码头）",
-          "2026-11-12"
+          2.0,
+          "storage:SMPV临港总库",
+          "2026-10-24"
         ]
       }
     ]

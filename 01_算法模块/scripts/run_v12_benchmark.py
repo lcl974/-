@@ -145,7 +145,10 @@ def summarize(res) -> dict:
 
 
 def run_variant(pairs, limits, **kw):
-    pol = SchedulePolicy(**kw)
+    # v1.2 口径固定：旧拥挤阶梯（50% 三等分）、无刚性预留、无放宽召回（v1.3 起默认已改新口径）
+    params = dict(congestion_ladder=(), reserve_rigid=False, widen_on_late=False)
+    params.update(kw)
+    pol = SchedulePolicy(**params)
     t = time.perf_counter()
     res = solve_schedule(pairs, pol, limits)
     t = time.perf_counter() - t
@@ -177,7 +180,7 @@ def main():
 
     doc = {"meta": {
         "date": "2026-12-21", "csv": base.CSV_PATH.name, "orders_plan": len(pairs),
-        "plan_pool": "order_state in {A,L}", "assumed_routes": "R/W/S 直达假设线路（同 v1.1 脚本）",
+        "plan_pool": "order_state in {A,L}", "assumed_routes": "R/W 直达假设线路（公路/铁路，与订单 order_real_mode 一致）",
         "limits_s2": meta_s2, "limits_s3": meta_s3,
         "note": "假设路网+假设产能，仅验证算法机制与相对优劣，不代表真实业务方案",
     }, "scenarios": {}, "v11_old": {}}
@@ -229,8 +232,8 @@ def main():
             ("v1.2_imp1_trials_td", dict(improve_passes=1, priority_trials=("tightness", "deadline"))),
             ("abl_no_congestion", dict(improve_passes=0, congestion_surcharge=Decimal("0"))),
             ("abl_rate05", dict(improve_passes=1, congestion_rate=Decimal("0.05"))),
-            ("abl_input_order", dict(improve_passes=0, priority_mode="input")),
-            ("abl_slack_order", dict(improve_passes=0, priority_mode="slack")),
+            ("abl_input_order", dict(improve_passes=0, priority_mode="input", priority_trials=())),
+            ("abl_slack_order", dict(improve_passes=0, priority_mode="slack", priority_trials=())),
             ("abl_cand1", dict(improve_passes=0, candidate_limit=1)),
         ]
         for name, kw in variants:
