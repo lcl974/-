@@ -391,6 +391,15 @@ def solve_a1_greedy(ds: Dataset, run_id: str, deadline_mode: str = "sailing_time
         return _capacity_terms(rp, dispatch, o.dest_wh, city_caps,
                                cap_by_station, in_caps, defaults=_dflt)
 
+    # 城市日额度结转（③ 2026-12-16 主人定，默认关）：窗口首日取订单最早发运时刻。
+    # ⚠ 2026-12-21 修：原先 `day0 = min(... for o in ds.orders ...)` 写在逐单循环里，
+    #   每单都把全量订单扫一遍 → O(N²)（98,330 单 ≈ 97 亿次迭代），开 capacity=True
+    #   后 8 分钟算不完（fast 档默认开容量闸，等于快速档不可用）。提到循环外只算一次。
+    carry_day0 = ""
+    if capacity and capacity_carryover:
+        carry_day0 = min((o.earliest_dispatch.strftime("%Y-%m-%d")
+                          for o in ds.orders if o.earliest_dispatch), default="")
+
     for o in ds.orders:
         cands = _candidates(od_routes, o)
         if not cands:
@@ -432,15 +441,12 @@ def solve_a1_greedy(ds: Dataset, run_id: str, deadline_mode: str = "sailing_time
             else:
                 # 城市日额度结转（③ 2026-12-16 主人定，默认关）：当日可用 = 额度 + 昨日末余量，
                 # 余量 = max(0, 上日余量 + 上日额度 - 上日用量) 逐日递推（贪心在线判定用
-                # 「已扣减台账」重放；窗口首日取订单最早发运日）。只对 city 池。
-                day0 = min((o.earliest_dispatch.strftime("%Y-%m-%d")
-                            for o in ds.orders if o.earliest_dispatch), default="")
-
+                # 「已扣减台账」重放；窗口首日 `carry_day0` 已在循环外算好）。
                 def _carry(city: str, mode: str, day: str) -> float:
-                    if not capacity_carryover or not day0 or day <= day0:
+                    if not capacity_carryover or not carry_day0 or day <= carry_day0:
                         return 0.0
                     from datetime import date as _date, timedelta as _td
-                    carry, cur = 0.0, _date.fromisoformat(day0)
+                    carry, cur = 0.0, _date.fromisoformat(carry_day0)
                     end = _date.fromisoformat(day)
                     while cur < end:
                         d_iso = cur.isoformat()

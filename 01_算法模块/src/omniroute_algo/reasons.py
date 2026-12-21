@@ -27,6 +27,12 @@ OVER_COST = "OVER_COST"                    # 超过单台上限
 # —— 运力类 ——
 CAPACITY_INFEASIBLE = "CAPACITY_INFEASIBLE"  # 运力不足（站台/线路/城市）
 
+# —— v1.1 软约束分理（2026-12-21）：迟到大罚 + 超容大罚 + 缺口透明 ——
+LATE_DEADLINE = "LATE_DEADLINE"            # 迟到分理：到港晚于离港时刻（分理时间不足）
+CAPACITY_OVERFLOW = "CAPACITY_OVERFLOW"    # 超运力分理（超池上限）
+STORAGE_OVERFLOW = "STORAGE_OVERFLOW"      # 超库容分理（在库/在港超容）
+DATA_GAP = "DATA_GAP"                      # 缺运力/库容数据（已记缺口清单，不默认无限）
+
 LABELS = {
     NO_ROUTE: "无候选路由方案",
     MISSING_START_TIME: "缺少可发运时间",
@@ -40,6 +46,10 @@ LABELS = {
     MODE_EXCLUDED: "运输方式未勾选",
     OVER_COST: "超过单台成本上限",
     CAPACITY_INFEASIBLE: "运力不足",
+    LATE_DEADLINE: "迟到分理：到港晚于离港时刻（分理时间不足）",
+    CAPACITY_OVERFLOW: "超运力分理：池用量超过上限",
+    STORAGE_OVERFLOW: "超库容分理：在库/在港台数超过库容",
+    DATA_GAP: "缺运力/库容数据",
 }
 
 

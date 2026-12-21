@@ -44,6 +44,9 @@ from .fallback import (Alternative, OrderPlan, RiskWarning, alternatives_for,  #
                        plan, road_fallback)
 from .engine import build_candidates, solve  # noqa: F401
 from .timewindow import TimeWindow, resolve_window  # noqa: F401
+from .scheduler import (ScheduleItem, SchedulePolicy, ScheduleResult,  # noqa: F401
+                        ResourceBook, retain_routes, solve_schedule,
+                        STATUS_LATE, STATUS_ON_TIME, STATUS_UNASSIGNED)
 
 __all__ = [
     "CostBreakdown", "OBJECTIVE_MODES", "SCORE_TERMS", "PenaltyHit", "PenaltyRule", "Weights",
@@ -58,4 +61,7 @@ __all__ = [
     "build_candidates", "solve",
     "SolvePolicy", "TimeRules", "resolve_policy",
     "TimeWindow", "resolve_window",
+    "ScheduleItem", "SchedulePolicy", "ScheduleResult", "ResourceBook",
+    "retain_routes", "solve_schedule",
+    "STATUS_ON_TIME", "STATUS_LATE", "STATUS_UNASSIGNED",
 ]
