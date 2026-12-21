@@ -1,0 +1,764 @@
+{
+  "S2_紧配置": {
+    "no_cong_imp1": {
+      "elapsed_s": 30.045,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 37.0,
+        "storage": 399.0
+      },
+      "with_overflow_capacity": 502,
+      "with_overflow_storage": 3224,
+      "holding_days_total": 17278,
+      "freight_total": "10095307.80",
+      "holding_cost_total": "86390",
+      "congestion_cost_total": "0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "2179710.5000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 3224,
+        "CAPACITY_OVERFLOW": 502,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 409,
+      "trials": [
+        {
+          "mode": "tightness",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            436.0,
+            10181697.8
+          ],
+          "slot_over": {
+            "capacity": 37.0,
+            "storage": 399.0
+          },
+          "elapsed_s": 29.257,
+          "improve_accepted": 409
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 30.13
+    },
+    "no_cong_imp1_trials_ts": {
+      "elapsed_s": 58.422,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 33.0,
+        "storage": 385.0
+      },
+      "with_overflow_capacity": 322,
+      "with_overflow_storage": 3210,
+      "holding_days_total": 19090,
+      "freight_total": "10084116.35",
+      "holding_cost_total": "95450",
+      "congestion_cost_total": "0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "2090313.0000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 3210,
+        "CAPACITY_OVERFLOW": 322,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 667,
+      "trials": [
+        {
+          "mode": "tightness",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            436.0,
+            10181697.8
+          ],
+          "slot_over": {
+            "capacity": 37.0,
+            "storage": 399.0
+          },
+          "elapsed_s": 28.911,
+          "improve_accepted": 409
+        },
+        {
+          "mode": "slack",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            418.0,
+            10179566.35
+          ],
+          "slot_over": {
+            "capacity": 33.0,
+            "storage": 385.0
+          },
+          "elapsed_s": 28.656,
+          "improve_accepted": 258
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 58.51
+    },
+    "no_cong_imp2": {
+      "elapsed_s": 39.138,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 37.0,
+        "storage": 399.0
+      },
+      "with_overflow_capacity": 502,
+      "with_overflow_storage": 3589,
+      "holding_days_total": 17053,
+      "freight_total": "10094023.00",
+      "holding_cost_total": "85265",
+      "congestion_cost_total": "0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "2179862.5000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 3589,
+        "CAPACITY_OVERFLOW": 502,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 511,
+      "trials": [
+        {
+          "mode": "tightness",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            436.0,
+            10179288.0
+          ],
+          "slot_over": {
+            "capacity": 37.0,
+            "storage": 399.0
+          },
+          "elapsed_s": 38.352,
+          "improve_accepted": 511
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 39.21
+    },
+    "cong_thr075_imp1": {
+      "elapsed_s": 30.64,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 386.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 3211,
+      "holding_days_total": 18595,
+      "freight_total": "10134402.85",
+      "holding_cost_total": "92975",
+      "congestion_cost_total": "304450.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "1929752.5000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 3211,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 711,
+      "trials": [
+        {
+          "mode": "tightness",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            386.0,
+            10531827.85
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 386.0
+          },
+          "elapsed_s": 29.797,
+          "improve_accepted": 711
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 30.73
+    },
+    "cong_s10_imp1": {
+      "elapsed_s": 36.751,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 369.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 3194,
+      "holding_days_total": 21745,
+      "freight_total": "10132188.05",
+      "holding_cost_total": "108725",
+      "congestion_cost_total": "110740.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "1844883.0000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 3194,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 1566,
+      "trials": [
+        {
+          "mode": "tightness",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            369.0,
+            10351653.05
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 369.0
+          },
+          "elapsed_s": 36.032,
+          "improve_accepted": 1566
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 36.84
+    },
+    "input_imp1": {
+      "elapsed_s": 30.358,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 252.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 1872,
+      "holding_days_total": 21518,
+      "freight_total": "10121287.30",
+      "holding_cost_total": "107590",
+      "congestion_cost_total": "481450.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "1259841.0000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 1872,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 1023,
+      "trials": [
+        {
+          "mode": "input",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            252.0,
+            10710327.3
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 252.0
+          },
+          "elapsed_s": 29.573,
+          "improve_accepted": 1023
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 30.43
+    },
+    "slack_imp1": {
+      "elapsed_s": 35.552,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 359.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 3184,
+      "holding_days_total": 21680,
+      "freight_total": "10109532.90",
+      "holding_cost_total": "108400",
+      "congestion_cost_total": "517550.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "1794833.0000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 3184,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 946,
+      "trials": [
+        {
+          "mode": "slack",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            359.0,
+            10735482.9
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 359.0
+          },
+          "elapsed_s": 34.789,
+          "improve_accepted": 946
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 35.64
+    },
+    "deadline_imp1": {
+      "elapsed_s": 31.804,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 370.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 3292,
+      "holding_days_total": 21750,
+      "freight_total": "10117339.70",
+      "holding_cost_total": "108750",
+      "congestion_cost_total": "466050.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "1849580.5000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 3292,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 936,
+      "trials": [
+        {
+          "mode": "deadline",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            370.0,
+            10692139.7
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 370.0
+          },
+          "elapsed_s": 30.904,
+          "improve_accepted": 936
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 31.89
+    },
+    "trials_all_imp1": {
+      "elapsed_s": 133.581,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 252.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 1872,
+      "holding_days_total": 21518,
+      "freight_total": "10121287.30",
+      "holding_cost_total": "107590",
+      "congestion_cost_total": "481450.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "1259841.0000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 1872,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 4215,
+      "trials": [
+        {
+          "mode": "tightness",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            367.0,
+            10733096.95
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 367.0
+          },
+          "elapsed_s": 35.458,
+          "improve_accepted": 1310
+        },
+        {
+          "mode": "slack",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            359.0,
+            10735482.9
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 359.0
+          },
+          "elapsed_s": 34.903,
+          "improve_accepted": 946
+        },
+        {
+          "mode": "input",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            252.0,
+            10710327.3
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 252.0
+          },
+          "elapsed_s": 30.413,
+          "improve_accepted": 1023
+        },
+        {
+          "mode": "deadline",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            370.0,
+            10692139.7
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 370.0
+          },
+          "elapsed_s": 31.925,
+          "improve_accepted": 936
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 133.68
+    },
+    "input_imp2": {
+      "elapsed_s": 46.583,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 252.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 1872,
+      "holding_days_total": 21089,
+      "freight_total": "10119316.45",
+      "holding_cost_total": "105445",
+      "congestion_cost_total": "458900.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "1259841.0000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 1872,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 1320,
+      "trials": [
+        {
+          "mode": "input",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            252.0,
+            10683661.45
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 252.0
+          },
+          "elapsed_s": 45.829,
+          "improve_accepted": 1320
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 46.66
+    },
+    "input_imp1_nocong": {
+      "elapsed_s": 27.099,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 52.0,
+        "storage": 201.0
+      },
+      "with_overflow_capacity": 517,
+      "with_overflow_storage": 1805,
+      "holding_days_total": 16969,
+      "freight_total": "10101884.10",
+      "holding_cost_total": "84845",
+      "congestion_cost_total": "0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "1264783.5000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 1805,
+        "CAPACITY_OVERFLOW": 517,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 391,
+      "trials": [
+        {
+          "mode": "input",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            253.0,
+            10186729.1
+          ],
+          "slot_over": {
+            "capacity": 52.0,
+            "storage": 201.0
+          },
+          "elapsed_s": 26.349,
+          "improve_accepted": 391
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 27.19
+    },
+    "code_imp4": {
+      "elapsed_s": 77.899,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 249.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 1869,
+      "holding_days_total": 21086,
+      "freight_total": "10119399.85",
+      "holding_cost_total": "105430",
+      "congestion_cost_total": "459350.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "1244844.5000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 1869,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 1323,
+      "trials": [
+        {
+          "mode": "code",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            249.0,
+            10684179.85
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 249.0
+          },
+          "elapsed_s": 77.15,
+          "improve_accepted": 1323
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 77.97
+    }
+  },
+  "S3_极紧配置": {
+    "input_imp1": {
+      "elapsed_s": 42.501,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 1634.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 7708,
+      "holding_days_total": 33599,
+      "freight_total": "10186308.50",
+      "holding_cost_total": "167995",
+      "congestion_cost_total": "750850.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "8169448.0000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 7708,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 2549,
+      "trials": [
+        {
+          "mode": "input",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            1634.0,
+            11105153.5
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 1634.0
+          },
+          "elapsed_s": 41.769,
+          "improve_accepted": 2549
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 42.6
+    },
+    "input_imp2": {
+      "elapsed_s": 68.523,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 1480.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 6810,
+      "holding_days_total": 33205,
+      "freight_total": "10169074.65",
+      "holding_cost_total": "166025",
+      "congestion_cost_total": "697200.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "7400139.5000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 6810,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 3479,
+      "trials": [
+        {
+          "mode": "input",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            1480.0,
+            11032299.65
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 1480.0
+          },
+          "elapsed_s": 67.678,
+          "improve_accepted": 3479
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 68.63
+    },
+    "code_imp4": {
+      "elapsed_s": 118.817,
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "late_hours_total": 21.8,
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 1464.0
+      },
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 6152,
+      "holding_days_total": 32946,
+      "freight_total": "10168455.35",
+      "holding_cost_total": "164730",
+      "congestion_cost_total": "692400.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "7319742.5000",
+      "reasons": {
+        "STORAGE_OVERFLOW": 6152,
+        "LATE_DEADLINE": 1
+      },
+      "improve_accepted": 3642,
+      "trials": [
+        {
+          "mode": "code",
+          "objective": [
+            0,
+            1,
+            21.7988,
+            1464.0,
+            11025585.35
+          ],
+          "slot_over": {
+            "capacity": 0.0,
+            "storage": 1464.0
+          },
+          "elapsed_s": 118.088,
+          "improve_accepted": 3642
+        }
+      ],
+      "num_gaps": 13,
+      "num_fallbacks": 16,
+      "wall_s": 118.91
+    }
+  }
+}

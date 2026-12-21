@@ -1,0 +1,1665 @@
+{
+  "meta": {
+    "date": "2026-12-21",
+    "csv": "OMNI订单_20261221.csv",
+    "orders_plan": 14469,
+    "plan_pool": "order_state in {A,L}",
+    "assumed_routes": "R/W/S 直达假设线路（同 v1.1 脚本）",
+    "limits_s2": {
+      "cap_k": 0.8,
+      "sto_k": 0.9,
+      "num_limits": 85,
+      "gap_city": "厦门市",
+      "rules": "运力=ceil(峰值×0.8)，库容=ceil(峰值×0.9)"
+    },
+    "limits_s3": {
+      "cap_k": 0.65,
+      "sto_k": 0.75,
+      "num_limits": 85,
+      "gap_city": "厦门市",
+      "rules": "运力=ceil(峰值×0.65)，库容=ceil(峰值×0.75)"
+    },
+    "note": "假设路网+假设产能，仅验证算法机制与相对优劣，不代表真实业务方案",
+    "total_elapsed_s": 649.0
+  },
+  "scenarios": {
+    "S1_无产能": {
+      "v1.2_greedy": {
+        "elapsed_s": 13.143,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 0.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 0,
+        "holding_days_total": 9171,
+        "freight_total": "10071642.15",
+        "holding_cost_total": "45855",
+        "congestion_cost_total": "0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "0",
+        "reasons": {
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 0,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              0.0,
+              10117497.15
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 0.0
+            },
+            "elapsed_s": 12.218,
+            "improve_accepted": 0
+          }
+        ],
+        "num_gaps": 103,
+        "num_fallbacks": 0
+      },
+      "v1.2_imp1": {
+        "elapsed_s": 13.962,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 0.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 0,
+        "holding_days_total": 9171,
+        "freight_total": "10071642.15",
+        "holding_cost_total": "45855",
+        "congestion_cost_total": "0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "0",
+        "reasons": {
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 0,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              0.0,
+              10117497.15
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 0.0
+            },
+            "elapsed_s": 13.168,
+            "improve_accepted": 0
+          }
+        ],
+        "num_gaps": 103,
+        "num_fallbacks": 0,
+        "gaps": [
+          {
+            "kind": "capacity",
+            "level": "city_road",
+            "key": "city-road:上海市",
+            "fallback": "",
+            "hits": 421
+          },
+          {
+            "kind": "capacity",
+            "level": "city_road",
+            "key": "city-road:南京市",
+            "fallback": "",
+            "hits": 1737
+          },
+          {
+            "kind": "capacity",
+            "level": "city_road",
+            "key": "city-road:厦门市",
+            "fallback": "",
+            "hits": 2
+          },
+          {
+            "kind": "capacity",
+            "level": "city_road",
+            "key": "city-road:天津市",
+            "fallback": "",
+            "hits": 1
+          },
+          {
+            "kind": "capacity",
+            "level": "city_road",
+            "key": "city-road:宁德市",
+            "fallback": "",
+            "hits": 740
+          },
+          {
+            "kind": "capacity",
+            "level": "city_road",
+            "key": "city-road:滁州市",
+            "fallback": "",
+            "hits": 599
+          },
+          {
+            "kind": "capacity",
+            "level": "city_road",
+            "key": "city-road:连云港市",
+            "fallback": "",
+            "hits": 2622
+          },
+          {
+            "kind": "capacity",
+            "level": "city_road",
+            "key": "city-road:郑州市",
+            "fallback": "",
+            "hits": 8220
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMIL天津海嘉码头",
+            "fallback": "city-point:天津市",
+            "hits": 418
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPVSMIL南京大桥前置库",
+            "fallback": "",
+            "hits": 2
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPVSMIL汊河库",
+            "fallback": "city-point:滁州市",
+            "hits": 418
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPVSMIL滁州汊河正阳库",
+            "fallback": "city-point:滁州市",
+            "hits": 780
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPVSMIL肖庄三库",
+            "fallback": "city-point:郑州市",
+            "hits": 32
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPVSMIL赛车场二库",
+            "fallback": "city-point:郑州市",
+            "hits": 2
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPVSMIL赛车场库",
+            "fallback": "city-point:郑州市",
+            "hits": 284
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV临港总库",
+            "fallback": "city-point:上海市",
+            "hits": 110
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV南京葛塘库",
+            "fallback": "city-point:南京市",
+            "hits": 920
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV经南库",
+            "fallback": "city-point:郑州市",
+            "hits": 628
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV连云港大港库",
+            "fallback": "city-point:连云港市",
+            "hits": 2700
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV郑州VDC郑州陇海库",
+            "fallback": "",
+            "hits": 2004
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV郑州华夏库",
+            "fallback": "",
+            "hits": 904
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV郑州名威二库",
+            "fallback": "city-point:郑州市",
+            "hits": 1780
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV郑州圃田站台库",
+            "fallback": "city-point:郑州市",
+            "hits": 232
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV郑州康达三库",
+            "fallback": "city-point:郑州市",
+            "hits": 2898
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV郑州总库",
+            "fallback": "city-point:郑州市",
+            "hits": 402
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:SMPV郑州杨桥大道宇光库",
+            "fallback": "city-point:郑州市",
+            "hits": 322
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:上海南港码头",
+            "fallback": "",
+            "hits": 6
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:中远630堆场",
+            "fallback": "city-point:上海市",
+            "hits": 560
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:全品牌SMIL上海东辰二库",
+            "fallback": "",
+            "hits": 2
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:全品牌SMIL凯天库",
+            "fallback": "city-point:南京市",
+            "hits": 406
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:全品牌SMIL南京天瑞库",
+            "fallback": "city-point:南京市",
+            "hits": 234
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:全品牌SMIL南京申岳库",
+            "fallback": "city-point:南京市",
+            "hits": 1126
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:全品牌SMIL郑州名威库",
+            "fallback": "city-point:郑州市",
+            "hits": 2470
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:全品牌SMIL郑州陆港库",
+            "fallback": "city-point:郑州市",
+            "hits": 1068
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:全品牌SMPVSMIL占杨库",
+            "fallback": "city-point:郑州市",
+            "hits": 4146
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:全品牌上海海通滚装码头-S",
+            "fallback": "city-point:上海市",
+            "hits": 2650
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:全品牌太仓国际集装箱码头",
+            "fallback": "city-point:上海市",
+            "hits": 2
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:南京VDC",
+            "fallback": "city-point:南京市",
+            "hits": 750
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:南沙港",
+            "fallback": "city-point:广州市",
+            "hits": 10
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:厦门",
+            "fallback": "city-point:厦门市",
+            "hits": 2
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:厦门现代码头有限公司",
+            "fallback": "city-point:厦门市",
+            "hits": 2720
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:大桥站",
+            "fallback": "city-point:南京市",
+            "hits": 38
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:天津市区",
+            "fallback": "city-point:天津市",
+            "hits": 2
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:宁德VDC",
+            "fallback": "city-point:宁德市",
+            "hits": 1480
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:江山二库",
+            "fallback": "city-point:上海市",
+            "hits": 702
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:江山库",
+            "fallback": "",
+            "hits": 150
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:海通太仓码头",
+            "fallback": "city-point:苏州市",
+            "hits": 386
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:烟台港滚装码头公司",
+            "fallback": "city-point:烟台市",
+            "hits": 414
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:艺辉物流",
+            "fallback": "city-point:厦门市",
+            "hits": 508
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:连云港东方港务分公司（东泰码头）",
+            "fallback": "city-point:连云港市",
+            "hits": 20316
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:郑州-COSCO-圃田海铁（中铁联集）",
+            "fallback": "city-point:郑州市",
+            "hits": 4
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:郑州保税区库",
+            "fallback": "city-point:郑州市",
+            "hits": 1288
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:郑州圃田站",
+            "fallback": "city-point:郑州市",
+            "hits": 48
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:郑州螺蚔库",
+            "fallback": "city-point:郑州市",
+            "hits": 836
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:青岛中远-黄岛装箱点",
+            "fallback": "city-point:青岛市",
+            "hits": 622
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:龙潭港",
+            "fallback": "city-point:上海市",
+            "hits": 92
+          },
+          {
+            "kind": "capacity",
+            "level": "warehouse",
+            "key": "point:龙潭集装公司",
+            "fallback": "",
+            "hits": 2
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMIL天津海嘉码头",
+            "fallback": "city-storage:天津市",
+            "hits": 3560
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPVSMIL汊河库",
+            "fallback": "city-storage:滁州市",
+            "hits": 176
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPVSMIL滁州汊河正阳库",
+            "fallback": "city-storage:滁州市",
+            "hits": 217
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPVSMIL肖庄三库",
+            "fallback": "city-storage:郑州市",
+            "hits": 16
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPVSMIL赛车场二库",
+            "fallback": "city-storage:郑州市",
+            "hits": 1
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPVSMIL赛车场库",
+            "fallback": "city-storage:郑州市",
+            "hits": 73
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV临港总库",
+            "fallback": "city-storage:上海市",
+            "hits": 46
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV南京葛塘库",
+            "fallback": "city-storage:南京市",
+            "hits": 237
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV经南库",
+            "fallback": "city-storage:郑州市",
+            "hits": 133
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV连云港大港库",
+            "fallback": "city-storage:连云港市",
+            "hits": 242
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV郑州VDC郑州陇海库",
+            "fallback": "",
+            "hits": 440
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV郑州华夏库",
+            "fallback": "",
+            "hits": 167
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV郑州名威二库",
+            "fallback": "city-storage:郑州市",
+            "hits": 389
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV郑州圃田站台库",
+            "fallback": "city-storage:郑州市",
+            "hits": 58
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV郑州康达三库",
+            "fallback": "city-storage:郑州市",
+            "hits": 463
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV郑州总库",
+            "fallback": "city-storage:郑州市",
+            "hits": 124
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:SMPV郑州杨桥大道宇光库",
+            "fallback": "city-storage:郑州市",
+            "hits": 119
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:上海南港码头",
+            "fallback": "",
+            "hits": 147
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:中远630堆场",
+            "fallback": "city-storage:上海市",
+            "hits": 3457
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:全品牌SMIL上海东辰二库",
+            "fallback": "",
+            "hits": 1
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:全品牌SMIL凯天库",
+            "fallback": "city-storage:南京市",
+            "hits": 46
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:全品牌SMIL南京天瑞库",
+            "fallback": "city-storage:南京市",
+            "hits": 26
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:全品牌SMIL南京申岳库",
+            "fallback": "city-storage:南京市",
+            "hits": 356
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:全品牌SMIL郑州名威库",
+            "fallback": "city-storage:郑州市",
+            "hits": 721
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:全品牌SMIL郑州陆港库",
+            "fallback": "city-storage:郑州市",
+            "hits": 135
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:全品牌SMPVSMIL占杨库",
+            "fallback": "city-storage:郑州市",
+            "hits": 526
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:全品牌上海海通滚装码头-S",
+            "fallback": "city-storage:上海市",
+            "hits": 70651
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:全品牌太仓国际集装箱码头",
+            "fallback": "city-storage:上海市",
+            "hits": 11
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:南京VDC",
+            "fallback": "city-storage:南京市",
+            "hits": 250
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:南沙港",
+            "fallback": "city-storage:广州市",
+            "hits": 60
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:厦门",
+            "fallback": "city-storage:厦门市",
+            "hits": 1
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:厦门现代码头有限公司",
+            "fallback": "city-storage:厦门市",
+            "hits": 16940
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:大桥站",
+            "fallback": "city-storage:南京市",
+            "hits": 1
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:宁德VDC",
+            "fallback": "city-storage:宁德市",
+            "hits": 357
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:江山二库",
+            "fallback": "city-storage:上海市",
+            "hits": 1285
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:江山库",
+            "fallback": "",
+            "hits": 964
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:海通太仓码头",
+            "fallback": "city-storage:苏州市",
+            "hits": 1681
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:烟台港滚装码头公司",
+            "fallback": "city-storage:烟台市",
+            "hits": 3241
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:艺辉物流",
+            "fallback": "city-storage:厦门市",
+            "hits": 3440
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:连云港东方港务分公司（东泰码头）",
+            "fallback": "city-storage:连云港市",
+            "hits": 241157
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:郑州-COSCO-圃田海铁（中铁联集）",
+            "fallback": "city-storage:郑州市",
+            "hits": 29
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:郑州保税区库",
+            "fallback": "city-storage:郑州市",
+            "hits": 287
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:郑州圃田站",
+            "fallback": "city-storage:郑州市",
+            "hits": 22
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:郑州螺蚔库",
+            "fallback": "city-storage:郑州市",
+            "hits": 365
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:青岛中远-黄岛装箱点",
+            "fallback": "city-storage:青岛市",
+            "hits": 3978
+          },
+          {
+            "kind": "storage",
+            "level": "warehouse",
+            "key": "storage:龙潭港",
+            "fallback": "city-storage:上海市",
+            "hits": 512
+          }
+        ]
+      },
+      "v1.2_imp1_trials": {
+        "elapsed_s": 28.174,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 0.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 0,
+        "holding_days_total": 9171,
+        "freight_total": "10071642.15",
+        "holding_cost_total": "45855",
+        "congestion_cost_total": "0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "0",
+        "reasons": {
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 0,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              0.0,
+              10117497.15
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 0.0
+            },
+            "elapsed_s": 12.686,
+            "improve_accepted": 0
+          },
+          {
+            "mode": "slack",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              0.0,
+              10117497.15
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 0.0
+            },
+            "elapsed_s": 14.441,
+            "improve_accepted": 0
+          }
+        ],
+        "num_gaps": 103,
+        "num_fallbacks": 0
+      }
+    },
+    "S2_紧配置_v10_baseline": {
+      "elapsed_s": 2.473,
+      "orders": 14469,
+      "shape": {
+        "assigned": 14468,
+        "fallback": 1
+      },
+      "reason_codes": {
+        "DEADLINE_INFEASIBLE": 1
+      }
+    },
+    "S2_紧配置": {
+      "v1.2_greedy": {
+        "elapsed_s": 27.773,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 68.0,
+          "storage": 1402.0
+        },
+        "with_overflow_capacity": 539,
+        "with_overflow_storage": 8059,
+        "holding_days_total": 21953,
+        "freight_total": "10142530.75",
+        "holding_cost_total": "109765",
+        "congestion_cost_total": "336200.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "7350411.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 8059,
+          "CAPACITY_OVERFLOW": 539,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 0,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              1470.0,
+              10588495.75
+            ],
+            "slot_over": {
+              "capacity": 68.0,
+              "storage": 1402.0
+            },
+            "elapsed_s": 26.606,
+            "improve_accepted": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "v1.2_imp1": {
+        "elapsed_s": 41.704,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 367.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3192,
+        "holding_days_total": 21446,
+        "freight_total": "10137716.95",
+        "holding_cost_total": "107230",
+        "congestion_cost_total": "488150.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1834981.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3192,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 1310,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              367.0,
+              10733096.95
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 367.0
+            },
+            "elapsed_s": 40.808,
+            "improve_accepted": 1310
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "v1.2_imp2": {
+        "elapsed_s": 58.165,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 367.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3192,
+        "holding_days_total": 20820,
+        "freight_total": "10137818.60",
+        "holding_cost_total": "104100",
+        "congestion_cost_total": "469900.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1834981.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3192,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 1801,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              367.0,
+              10711818.6
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 367.0
+            },
+            "elapsed_s": 57.25,
+            "improve_accepted": 1801
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "v1.2_imp1_trials_ts": {
+        "elapsed_s": 80.708,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 359.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3184,
+        "holding_days_total": 21680,
+        "freight_total": "10109532.90",
+        "holding_cost_total": "108400",
+        "congestion_cost_total": "517550.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1794833.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3184,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 2256,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              367.0,
+              10733096.95
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 367.0
+            },
+            "elapsed_s": 39.346,
+            "improve_accepted": 1310
+          },
+          {
+            "mode": "slack",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              359.0,
+              10735482.9
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 359.0
+            },
+            "elapsed_s": 40.543,
+            "improve_accepted": 946
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "v1.2_imp1_trials_td": {
+        "elapsed_s": 73.826,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 367.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3192,
+        "holding_days_total": 21446,
+        "freight_total": "10137716.95",
+        "holding_cost_total": "107230",
+        "congestion_cost_total": "488150.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1834981.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3192,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 2246,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              367.0,
+              10733096.95
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 367.0
+            },
+            "elapsed_s": 39.017,
+            "improve_accepted": 1310
+          },
+          {
+            "mode": "deadline",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              370.0,
+              10692139.7
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 370.0
+            },
+            "elapsed_s": 33.945,
+            "improve_accepted": 936
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "abl_no_congestion": {
+        "elapsed_s": 22.758,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 59.0,
+          "storage": 939.0
+        },
+        "with_overflow_capacity": 530,
+        "with_overflow_storage": 6821,
+        "holding_days_total": 15593,
+        "freight_total": "10106383.90",
+        "holding_cost_total": "77965",
+        "congestion_cost_total": "0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "4990214.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 6821,
+          "CAPACITY_OVERFLOW": 530,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 0,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              998.0,
+              10184348.9
+            ],
+            "slot_over": {
+              "capacity": 59.0,
+              "storage": 939.0
+            },
+            "elapsed_s": 21.931,
+            "improve_accepted": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "abl_rate05": {
+        "elapsed_s": 41.413,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 367.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 3192,
+        "holding_days_total": 21446,
+        "freight_total": "10142048.95",
+        "holding_cost_total": "107230",
+        "congestion_cost_total": "724316.0650",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "1834981.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 3192,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 1308,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              367.0,
+              10973595.015
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 367.0
+            },
+            "elapsed_s": 40.561,
+            "improve_accepted": 1308
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "abl_input_order": {
+        "elapsed_s": 24.762,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 46.0,
+          "storage": 881.0
+        },
+        "with_overflow_capacity": 511,
+        "with_overflow_storage": 8586,
+        "holding_days_total": 21616,
+        "freight_total": "10084947.45",
+        "holding_cost_total": "108080",
+        "congestion_cost_total": "427600.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "4635235.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 8586,
+          "CAPACITY_OVERFLOW": 511,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 0,
+        "trials": [
+          {
+            "mode": "input",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              927.0,
+              10620627.45
+            ],
+            "slot_over": {
+              "capacity": 46.0,
+              "storage": 881.0
+            },
+            "elapsed_s": 23.716,
+            "improve_accepted": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "abl_slack_order": {
+        "elapsed_s": 25.232,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 81.0,
+          "storage": 1001.0
+        },
+        "with_overflow_capacity": 1617,
+        "with_overflow_storage": 8232,
+        "holding_days_total": 21641,
+        "freight_total": "10087961.55",
+        "holding_cost_total": "108205",
+        "congestion_cost_total": "505000.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "5410059.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 8232,
+          "CAPACITY_OVERFLOW": 1617,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 0,
+        "trials": [
+          {
+            "mode": "slack",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              1082.0,
+              10701166.55
+            ],
+            "slot_over": {
+              "capacity": 81.0,
+              "storage": 1001.0
+            },
+            "elapsed_s": 24.242,
+            "improve_accepted": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "abl_cand1": {
+        "elapsed_s": 10.806,
+        "orders": 14469,
+        "on_time": 14461,
+        "late": 8,
+        "unassigned": 0,
+        "late_hours_total": 177.09,
+        "slot_over": {
+          "capacity": 19.0,
+          "storage": 1586.0
+        },
+        "with_overflow_capacity": 308,
+        "with_overflow_storage": 8349,
+        "holding_days_total": 22400,
+        "freight_total": "10070224.65",
+        "holding_cost_total": "112000",
+        "congestion_cost_total": "487650.0",
+        "late_penalty_total": "8017709.4500",
+        "overflow_penalty_total": "8025111.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 8349,
+          "CAPACITY_OVERFLOW": 308,
+          "LATE_DEADLINE": 8
+        },
+        "improve_accepted": 0,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              8,
+              177.0945,
+              1605.0,
+              10669874.65
+            ],
+            "slot_over": {
+              "capacity": 19.0,
+              "storage": 1586.0
+            },
+            "elapsed_s": 9.839,
+            "improve_accepted": 0
+          }
+        ],
+        "num_gaps": 9,
+        "num_fallbacks": 16
+      },
+      "labels": {
+        "S1_无产能数据": {
+          "orders": 14469,
+          "on_time": 14468,
+          "late": 1,
+          "unassigned": 0,
+          "on_time_pct": 99.993,
+          "late_pct": 0.007,
+          "unassigned_pct": 0.0,
+          "with_overflow_capacity": 0,
+          "with_overflow_storage": 0,
+          "late_hours_total": 21.8,
+          "holding_days_total": 9171,
+          "freight_total": "10071642.15",
+          "holding_cost_total": "45855",
+          "congestion_cost_total": "0",
+          "late_penalty_total": "1002179.8800",
+          "overflow_penalty_total": "0.0",
+          "total_cost": "11119677.0300",
+          "reasons": {
+            "LATE_DEADLINE": 1
+          },
+          "elapsed_s": 13.457
+        },
+        "S2_假设产能": {
+          "orders": 14469,
+          "on_time": 14468,
+          "late": 1,
+          "unassigned": 0,
+          "on_time_pct": 99.993,
+          "late_pct": 0.007,
+          "unassigned_pct": 0.0,
+          "with_overflow_capacity": 68,
+          "with_overflow_storage": 1071,
+          "late_hours_total": 21.8,
+          "holding_days_total": 21953,
+          "freight_total": "10142530.75",
+          "holding_cost_total": "109765",
+          "congestion_cost_total": "87300.0",
+          "late_penalty_total": "1002179.8800",
+          "overflow_penalty_total": "512280000.0",
+          "total_cost": "523621775.6300",
+          "reasons": {
+            "STORAGE_OVERFLOW": 1071,
+            "CAPACITY_OVERFLOW": 68,
+            "LATE_DEADLINE": 1
+          },
+          "elapsed_s": 37.184
+        }
+      }
+    },
+    "S3_极紧配置_v10_baseline": {
+      "elapsed_s": 2.141,
+      "orders": 14469,
+      "shape": {
+        "assigned": 14468,
+        "fallback": 1
+      },
+      "reason_codes": {
+        "DEADLINE_INFEASIBLE": 1
+      }
+    },
+    "S3_极紧配置": {
+      "v1.2_greedy": {
+        "elapsed_s": 25.727,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 255.0,
+          "storage": 4925.0
+        },
+        "with_overflow_capacity": 1614,
+        "with_overflow_storage": 11131,
+        "holding_days_total": 31878,
+        "freight_total": "10180339.15",
+        "holding_cost_total": "159390",
+        "congestion_cost_total": "663700.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "25899977.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 11131,
+          "CAPACITY_OVERFLOW": 1614,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 0,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              5180.0,
+              11003429.15
+            ],
+            "slot_over": {
+              "capacity": 255.0,
+              "storage": 4925.0
+            },
+            "elapsed_s": 24.828,
+            "improve_accepted": 0
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "v1.2_imp1": {
+        "elapsed_s": 50.092,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 1874.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 6829,
+        "holding_days_total": 36071,
+        "freight_total": "10166786.75",
+        "holding_cost_total": "180355",
+        "congestion_cost_total": "788250.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "9369631.0000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 6829,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 2402,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              1874.0,
+              11135391.75
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 1874.0
+            },
+            "elapsed_s": 49.146,
+            "improve_accepted": 2402
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      },
+      "v1.2_imp1_trials_ts": {
+        "elapsed_s": 99.438,
+        "orders": 14469,
+        "on_time": 14468,
+        "late": 1,
+        "unassigned": 0,
+        "late_hours_total": 21.8,
+        "slot_over": {
+          "capacity": 0.0,
+          "storage": 1867.0
+        },
+        "with_overflow_capacity": 0,
+        "with_overflow_storage": 8357,
+        "holding_days_total": 35064,
+        "freight_total": "10172715.25",
+        "holding_cost_total": "175320",
+        "congestion_cost_total": "757350.0",
+        "late_penalty_total": "1002179.8800",
+        "overflow_penalty_total": "9334758.5000",
+        "reasons": {
+          "STORAGE_OVERFLOW": 8357,
+          "LATE_DEADLINE": 1
+        },
+        "improve_accepted": 4987,
+        "trials": [
+          {
+            "mode": "tightness",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              1874.0,
+              11135391.75
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 1874.0
+            },
+            "elapsed_s": 48.939,
+            "improve_accepted": 2402
+          },
+          {
+            "mode": "slack",
+            "objective": [
+              0,
+              1,
+              21.7988,
+              1867.0,
+              11105385.25
+            ],
+            "slot_over": {
+              "capacity": 0.0,
+              "storage": 1867.0
+            },
+            "elapsed_s": 49.679,
+            "improve_accepted": 2585
+          }
+        ],
+        "num_gaps": 13,
+        "num_fallbacks": 16
+      }
+    }
+  },
+  "v11_old": {
+    "S1_无产能数据": {
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "on_time_pct": 99.993,
+      "late_pct": 0.007,
+      "unassigned_pct": 0.0,
+      "with_overflow_capacity": 0,
+      "with_overflow_storage": 0,
+      "late_hours_total": 21.8,
+      "holding_days_total": 9171,
+      "freight_total": "10071642.15",
+      "holding_cost_total": "45855",
+      "congestion_cost_total": "0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "0.0",
+      "total_cost": "11119677.0300",
+      "reasons": {
+        "LATE_DEADLINE": 1
+      },
+      "elapsed_s": 13.457
+    },
+    "S2_假设产能": {
+      "orders": 14469,
+      "on_time": 14468,
+      "late": 1,
+      "unassigned": 0,
+      "on_time_pct": 99.993,
+      "late_pct": 0.007,
+      "unassigned_pct": 0.0,
+      "with_overflow_capacity": 68,
+      "with_overflow_storage": 1071,
+      "late_hours_total": 21.8,
+      "holding_days_total": 21953,
+      "freight_total": "10142530.75",
+      "holding_cost_total": "109765",
+      "congestion_cost_total": "87300.0",
+      "late_penalty_total": "1002179.8800",
+      "overflow_penalty_total": "512280000.0",
+      "total_cost": "523621775.6300",
+      "reasons": {
+        "STORAGE_OVERFLOW": 1071,
+        "CAPACITY_OVERFLOW": 68,
+        "LATE_DEADLINE": 1
+      },
+      "elapsed_s": 37.184
+    }
+  }
+}

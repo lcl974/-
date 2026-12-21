@@ -1,26 +1,38 @@
-"""v1.1 排程器：软罚全量分理 + 紧张度排序 + 城市兜底 + 库容 + 停车费（2026-12-21）。
+"""v1.2 排程器：软罚全量分理 + 紧张度排序 + 城市兜底 + 库容 + 停车费 + 改进阶段。
 
-和 `engine.solve`（v1.0）的差别，逐条对应 2026-12-21 业务评审口径：
+业务口径（2026-12-21 评审，v1.1 落地、v1.2 深化）：
 
-1. **不再「赶不上就淘汰」**：到港晚于离港时刻（`sailing_time`）不再直接踢掉，
-   改为**迟到分理**（记 `LATE_DEADLINE` 原因、算迟到小时与大罚），目标改「字典序」：
-   迟到单数/迟到小时 → 超运力/超库容 → 运费 + 停车费 + 拥挤加价 → 确定性 tie-break。
-2. **公路不是兜底**：R/W/S 同场竞争，公平比价；「兜底=公路」这条特殊逻辑取消。
-3. **库容（在库/在港台数 ≤ 上限）**：新增 `storage:{仓}` / `city-storage:{城市}` 池，
-   按天展开：起点仓「待发在库」（回看 `storage_lookback_days` 天）+ 目的仓「到港待装」
+1. **不「赶不上就淘汰」**：到港晚于离港时刻（`sailing_time`）→ 迟到分理（`LATE_DEADLINE`
+   + 迟到小时 + 大罚），目标**字典序**：迟到单数/迟到小时 → 超运力/超库容台·日 →
+   运费+停车费+拥挤价 → OTD → RCD → 偏移（确定性 tie-break）。
+2. **公路不是兜底**：R/W/S 同场竞争，公平比价；没有 `road_fallback` 特殊分支。
+3. **库容（在库/在港台数 ≤ 上限）**：`storage:{仓}` / `city-storage:{城市}` 池，按天展开：
+   起点仓「待发在库」（回看 `storage_lookback_days` 天）+ 目的仓「到港待装」
    （到达日 → 开船前一日）。
-4. **城市级兜底 + 数据缺口清单**：`point:{仓}` 没配 → 回落 `city-point:{城市}`（同城仓库
-   共享运力）；`storage:{仓}` 没配 → 回落 `city-storage:{城市}`；两级都没配 → 记缺口，
-   求解完在 `data_gaps` 里列出来，**不默认「无限运力」静默放行**。
-5. **先紧张后弹性**：预扫每单在「最便宜路线 × 最早发运日」的占用，算每个池 需求÷容量
-   的紧张度；按（紧张度↓、弹性↑、截止早↑、单号↑）排序逐单占位，不再按输入顺序先到先得。
-6. **用到一半就加价**：`capacity` 池用量率 ≥ `congestion_threshold`（默认 50%）时，
-   该候选项按台加价（50%/85%/100% 三档 + 超 100% 再一档），后到的单会主动绕开热点池/日。
-7. **候选保留「1+1+1」**：`retain_routes` —— 最便宜 / 最快 / 每种方式各留 1 条，其余按
-   成本升序补到 `candidate_limit` 条；日期不预裁剪，求解时每条路线 × 可发运日都会评估，
-   保证「每条路线每个日期至少有一个方案」。
-8. **停车费（小罚）**：到港后到开船前的待装天数 × `holding_per_day`（很小），把订单
-   「往装船窗推」（JIT），与迟到大罚方向相反，二者夹出「踩点发运」。
+4. **城市级兜底 + 数据缺口清单**：`point:{仓}` 没配 → 回落 `city-point:{城市}`（同城共享），
+   命中记 `fallbacks`；`storage:{仓}` 没配 → 回落 `city-storage:{城市}`；两级都没配记
+   `gaps`，求解完在 `data_gaps` 列出，**不默认「无限运力」静默放行**。
+5. **先紧张后弹性**：按池「需求 ÷ 额度」紧张度排序逐单占位（也可切 `input` / `slack` /
+   `deadline`）。
+6. **用到一半就加价**：`capacity` 池用量率 ≥ `congestion_threshold`（默认 50%）按台加价
+   （50%~100% 三等分 1/2/3 档，≥100% 4 档）；可叠加 `congestion_rate`（按运费比例加价）。
+7. **候选保留「1+1+1」**：最便宜 / 最快 / 每种方式各 1 条，其余按成本补到 6 条；日期不预裁。
+8. **停车费（小罚）**：到港后到开船前待装天数 × `holding_per_day`（很小），把订单
+   「往装船窗推」（JIT）。
+9. **v1.2 新增——改进阶段（1-opt 重排）**：贪心占位后，逐单把自己的占位撤掉、对**当前**
+   台账重新评估全部候选，键更小就换（换路线/换发运日/换池）；只重排「有问题」或
+   「周围环境变了」的单，未变化的不搜；多轮直到收敛或 `improve_passes` 用尽。
+   贪心阶段台账只增不减 ⇒ 已排干净的单环境不变时不可能变好，剪枝是安全的。
+10. **v1.2 新增——多起点择优**：`priority_trials` 给多个排序口径各跑一遍（贪心+改进），
+    按全局目标 `(未安排, 迟到单数, 迟到小时, 池日超容台·日, 运费+停车+拥挤)` 取最优。
+    默认 `("tightness", "code")`；`SchedulePolicy.fast()/standard()/precise()` 三档预设。
+11. **v1.2 结算与报表**：改进结束后按**最终**台账重估每单（`_settle`）——单内超容按占用
+    分摊（同槽各单之和 = 池日真实超量），拥挤价按最终利用率计；`stats["slot_over"]` 给
+    池日级真实超量（运力/库容分开）。
+
+性能（v1.2）：台账占用键用 `pid*1_000_000 + 日序数` 整数（不再逐槽 `date.isoformat`）；
+解析结果带缓存（含缺口池，不再每次重算）；`resolve` 返回 `(pool, pid, limit)`；
+评价热路径内联；候选 `(路线, 发运日)` 每单只展开一次。
 
 纯函数 + 可变台账，不 import 数据库/HTTP；只接收 dataclass / dict。
 """
@@ -33,12 +45,13 @@ from decimal import Decimal
 from typing import Mapping
 
 from . import reasons
-from .capacity import CITY_ROAD_PREFIX, ResourceCapacity, _day_str
+from .capacity import CITY_ROAD_PREFIX, ResourceCapacity
 from .constraints import Candidate, LegBlock, RouteBlock, first_violation
 from .entities import Order, Route
 from .timewindow import TimeWindow, resolve_window
 
 ZERO = Decimal("0")
+_DS = 1_000_000          # 日序数编码基数（date.toordinal() < 1e6）
 
 STATUS_ON_TIME = "ON_TIME"
 STATUS_LATE = "LATE"
@@ -51,7 +64,7 @@ ST_CITY_ROAD = CITY_ROAD_PREFIX
 ST_STORAGE = "storage:"
 ST_CITY_STORAGE = "city-storage:"
 
-# v1.1 新增原因码（与旧 reasons 同表，见 reasons.LABELS）
+# 新增原因码（与旧 reasons 同表，见 reasons.LABELS）
 REASON_LATE = "LATE_DEADLINE"
 REASON_CAP_OVER = "CAPACITY_OVERFLOW"
 REASON_STO_OVER = "STORAGE_OVERFLOW"
@@ -86,11 +99,28 @@ def _level_of(key: str) -> str:
     return "other"
 
 
+def _ord(day) -> int:
+    """date / datetime / ISO 串 / int → 日序数（整数）。"""
+    if type(day) is int:
+        return day
+    if isinstance(day, datetime):
+        return day.date().toordinal()
+    if isinstance(day, date):
+        return day.toordinal()
+    if isinstance(day, int):
+        return int(day)
+    return date.fromisoformat(str(day)[:10]).toordinal()
+
+
+def _ord_iso(o: int) -> str:
+    return date.fromordinal(int(o)).isoformat()
+
+
 # ---------------------------------------------------------------- 策略
 
 @dataclass(frozen=True)
 class SchedulePolicy:
-    """v1.1 排程策略（金额单位：元）。字典序层级：迟到 > 溢出 > 正常成本。"""
+    """v1.2 排程策略（金额单位：元）。字典序层级：迟到 > 溢出 > 正常成本。"""
 
     # 时间口径（与 v1.0 timewindow 同口径；默认按业务确认的「船离港时间」）
     deadline_mode: str = "sailing_time"
@@ -100,26 +130,47 @@ class SchedulePolicy:
     max_cost_per_order: Decimal | None = None
 
     # 罚价（用于报表与排序内的金额口径；字典序层级在 key 里硬定，不靠数字大小）
-    late_order_penalty: Decimal = Decimal("1000000")    # 每单迟到（赶不上本班船）
-    late_hour_penalty: Decimal = Decimal("100")         # 每迟到 1 小时
+    late_order_penalty: Decimal = Decimal("1000000")      # 每单迟到（赶不上本班船）
+    late_hour_penalty: Decimal = Decimal("100")           # 每迟到 1 小时
     capacity_overflow_penalty: Decimal = Decimal("5000")  # 每超 1 台·日（运力）
     storage_overflow_penalty: Decimal = Decimal("5000")   # 每超 1 台·日（库容）
-    holding_per_day: Decimal = Decimal("5")             # 到港待装「停车费」元/台·日（很小）
-    congestion_threshold: float = 0.5                   # 池用量率 ≥ 该值开始加价
-    congestion_surcharge: Decimal = Decimal("50")       # 每台·次 加价基数（档位 1~4 倍）
+    holding_per_day: Decimal = Decimal("5")               # 到港待装「停车费」元/台·日（很小）
+    congestion_threshold: float = 0.5                     # 池用量率 ≥ 该值开始加价
+    congestion_surcharge: Decimal = Decimal("50")         # 每台·次 加价基数（档位 1~4 倍）
+    congestion_rate: Decimal = Decimal("0")               # >0 时按「运费 × rate × 最高档位」叠加
 
     # 扫描 / 裁剪参数
     candidate_limit: int = 6            # 候选保留上限（0 = 不裁）
     storage_lookback_days: int = 14     # 起点仓「待发在库」只回看发运日前 N 天
-    sample_window_days: int = 7         # 可发运日窗口 ≤ N 天则全扫；否则「船期前 N 天」全扫 + 更早稀疏采样
-    priority_mode: str = "tightness"    # tightness（紧张度优先）| input（沿用输入顺序）
+    sample_window_days: int = 7         # 窗口 ≤ N 天全扫；否则船期前 N 天全扫 + 更早稀疏采样
+    priority_mode: str = "tightness"    # tightness | slack | deadline | code | input
+    priority_trials: tuple[str, ...] = ("tightness", "code")  # 多起点取全局最优；空=只用 priority_mode
+
+    # 改进阶段（v1.2）
+    improve_passes: int = 2             # 0 = 只贪心（等价 v1.1 一跳口径）
+
+    # ---- 预设档位（2026-12-21 实测选型，见 04_v1.2对比试验结果） ----
+    @classmethod
+    def fast(cls) -> "SchedulePolicy":
+        """极速档：只贪心（等价 v1.1 选优口径），14,469 单约 25~30s。"""
+        return cls(improve_passes=0, priority_trials=("tightness",))
+
+    @classmethod
+    def standard(cls) -> "SchedulePolicy":
+        """标准档：FIFO(单号) 排序 + 1 轮改进，约 30~45s，质量接近精排。"""
+        return cls(improve_passes=1, priority_mode="code", priority_trials=())
+
+    @classmethod
+    def precise(cls) -> "SchedulePolicy":
+        """精排档（默认）：tightness+FIFO 多起点各 2 轮改进取全局最优，约 2~4 分钟。"""
+        return cls()
 
 
 # ---------------------------------------------------------------- 资源台账
 
 @dataclass
 class ResourceBook:
-    """v1.1 资源台账：运力池 + 库容池 + 用量 + 缺口/兜底记录。
+    """v1.2 资源台账：运力池 + 库容池 + 用量 + 缺口/兜底记录。
 
     池键约定（均按「台/日」）：
       point:{仓/站台}        仓级发运运力      → 缺省回落 city-point:{城市}
@@ -128,13 +179,19 @@ class ResourceBook:
       city-road:{城市}       出发城市公路日运量
       storage:{仓}           仓级库容（在库台数）→ 缺省回落 city-storage:{城市}
       city-storage:{城市}    城市共享库容池
+
+    用量 `used` 以整数键 `pid * 1_000_000 + 日序数` 存储（快路径）。
     """
 
     pools: dict[str, ResourceCapacity] = field(default_factory=dict)
-    used: dict[tuple[str, str], float] = field(default_factory=dict)
+    used: dict[int, float] = field(default_factory=dict)
     gaps: dict[tuple[str, str], dict] = field(default_factory=dict)
     fallbacks: dict[tuple[str, str], dict] = field(default_factory=dict)
     _cache: dict = field(default_factory=dict, repr=False)
+    _active_cache: dict = field(default_factory=dict, repr=False)
+    _pids: dict[str, int] = field(default_factory=dict, repr=False)
+    _names: list[str] = field(default_factory=list, repr=False)
+    slot_meta: dict[int, tuple] = field(default_factory=dict, repr=False)  # uk -> (limit, is_cap)
 
     @classmethod
     def from_limits(cls, limits: Mapping | None = None) -> "ResourceBook":
@@ -148,36 +205,66 @@ class ResourceBook:
                     limit=None if item is None else float(item))
         return cls(pools=pools)
 
+    def clone(self) -> "ResourceBook":
+        """同配置的新台账（多起点/重跑用）。"""
+        return ResourceBook(pools=dict(self.pools))
+
+    # -- 池 id / 用量 ------------------------------------------------------
+    def pid(self, pool: str) -> int:
+        i = self._pids.get(pool)
+        if i is None:
+            i = len(self._names)
+            self._pids[pool] = i
+            self._names.append(pool)
+        return i
+
+    def load(self, pool: str, day) -> float:
+        return self.used.get(self.pid(pool) * _DS + _ord(day), 0.0)
+
+    def add(self, pool: str, day, qty: float) -> None:
+        k = self.pid(pool) * _DS + _ord(day)
+        v = self.used.get(k, 0.0) + float(qty)
+        if v != 0.0:
+            self.used[k] = v
+        else:
+            self.used.pop(k, None)
+
+    # -- 解析 / 缺口 / 兜底 ------------------------------------------------
     @staticmethod
     def _static(pool) -> bool:
-        """无生效区间、有额度 → 可按池直接缓存（不必逐日判 applies_on）。"""
-        return (pool is not None and pool.limit is not None
-                and not pool.start_date and not pool.end_date)
+        """无生效区间 → 可按池直接缓存。"""
+        return pool is not None and not pool.start_date and not pool.end_date
 
     def active(self, kind: str, key: str, fallback_key: str | None) -> bool:
         """该池（含城市回落）是否配了数据（任一日期生效即可）。"""
+        ck = (kind, key, fallback_key)
+        hit = self._active_cache.get(ck)
+        if hit is not None:
+            return hit
+        val = False
         for k in (key, fallback_key):
-            if k:
-                p = self.pools.get(k)
-                if p is not None and p.limit is not None:
-                    return True
-        return False
+            if k and self.pools.get(k) is not None:
+                val = True
+                break
+        self._active_cache[ck] = val
+        return val
 
-    def resolve(self, kind: str, key: str, fallback_key: str | None, day):
-        """解析生效池：仓级（有数据）→ 城市级（有数据）→ (None, None) 并记缺口。"""
+    def resolve(self, kind: str, key: str, fallback_key: str | None, day_o: int):
+        """解析生效池 → `(pool, pid, limit)`；未配置 → `(None, -1, None)` 并记缺口。
+
+        `day_o` 为日序数。仓级（有数据）→ 城市级（有数据）→ 缺口。
+        """
         ck = (kind, key, fallback_key)
         hit = self._cache.get(ck)
         if hit is not None:
-            pool_key, limit = hit
-            if pool_key is not None:
-                return pool_key, limit
-            g = self.gaps.get((kind, key))
-            if g is not None:
-                g["hits"] += 1
-            return None, None
+            if hit[0] is None:
+                g = self.gaps.get((kind, key))
+                if g is not None:
+                    g["hits"] += 1
+            return hit
         pool = self.pools.get(key)
         if self._static(pool):
-            pair = (key, float(pool.limit))
+            pair = (pool, self.pid(key), None if pool.limit is None else float(pool.limit))
             self._cache[ck] = pair
             return pair
         fb = self.pools.get(fallback_key) if fallback_key else None
@@ -185,28 +272,40 @@ class ResourceBook:
             rec = self.fallbacks.setdefault(
                 (kind, key), {"kind": kind, "key": key, "fallback": fallback_key, "hits": 0})
             rec["hits"] += 1
-            pair = (fallback_key, float(fb.limit))
+            pair = (fb, self.pid(fallback_key), None if fb.limit is None else float(fb.limit))
             self._cache[ck] = pair
             return pair
         # 带生效区间的池 / 完全没数据：逐日慢路径
-        if pool is not None and pool.limit is not None and pool.applies_on(day):
-            return key, float(pool.limit)
-        if fb is not None and fb.limit is not None and fb.applies_on(day):
+        day = date.fromordinal(int(day_o))
+        if pool is not None and (pool.limit is None or pool.applies_on(day)):
+            return (pool, self.pid(key), None if pool.limit is None else float(pool.limit))
+        if fb is not None and (fb.limit is None or fb.applies_on(day)):
             rec = self.fallbacks.setdefault(
                 (kind, key), {"kind": kind, "key": key, "fallback": fallback_key, "hits": 0})
             rec["hits"] += 1
-            return fallback_key, float(fb.limit)
+            return (fb, self.pid(fallback_key), None if fb.limit is None else float(fb.limit))
         rec = self.gaps.setdefault(
             (kind, key), {"kind": kind, "key": key, "fallback": fallback_key or "", "hits": 0})
         rec["hits"] += 1
-        return None, None
+        if pool is None and fb is None:
+            self._cache[ck] = (None, -1, None)
+        return None, -1, None
 
-    def load(self, pool: str, day) -> float:
-        return self.used.get((pool, _day_str(day)), 0.0)
-
-    def add(self, pool: str, day, qty: float) -> None:
-        slot = (pool, _day_str(day))
-        self.used[slot] = self.used.get(slot, 0.0) + float(qty)
+    def slot_over_total(self) -> dict:
+        """按池日级真实占用统计超容量（台·日）：运力 / 库容分开。"""
+        cap = sto = 0.0
+        meta = self.slot_meta
+        for k, q in self.used.items():
+            m = meta.get(k)
+            if m is None:
+                continue
+            over = q - m[0]
+            if over > 0.0:
+                if m[1]:
+                    cap += over
+                else:
+                    sto += over
+        return {"capacity": round(cap, 2), "storage": round(sto, 2)}
 
     def gap_report(self) -> list[dict]:
         rows = [{"kind": g["kind"], "level": _level_of(g["key"]), "key": g["key"],
@@ -268,9 +367,8 @@ def _offsets(n_max: int, policy: SchedulePolicy) -> tuple[int, ...]:
     `n_max` = 最晚还能按时到达的整天顺延数。
     - 赶不上（<0）：只试最早一天（再往后只会更晚）；
     - 窗口小（≤ `sample_window_days`）：全扫；
-    - 窗口大（长提前期库存车，n_max 可达数百上千天）：**船期前 N 天逐日全扫**（JIT 侧
-      才是真正会被选的区域），更早的日子按 7/14/28… 天稀疏回看 + 最早一天。
-      不这么改的话，长提前期单只能选到「最早」或「船期前三天」，全挤到最后三天超容。
+    - 窗口大（长提前期库存车）：**船期前 N 天逐日全扫**（JIT 侧才是真正会被选的地方），
+      更早的日子按 7/14/28… 天稀疏回看 + 最早一天。
     """
     if n_max < 0:
         return (0,)
@@ -290,16 +388,16 @@ def _offsets(n_max: int, policy: SchedulePolicy) -> tuple[int, ...]:
 def _slots(order: Order, route: Route, dispatch: datetime, arrival: datetime,
            window: TimeWindow, policy: SchedulePolicy, *, capacity_only: bool = False,
            book: ResourceBook | None = None):
-    """该 (订单, 路线, 发运日) 要占的全部池：`(kind, key, fallback_key, day, qty)`。
+    """该 (订单, 路线, 发运日) 要占的全部池：`(kind, key, fallback_key, day_ord, qty)`。
 
-    `book` 给了就顺手跳过「两级都没配数据」的库容池（缺口由 solve_schedule 的预算
-    扫一次登记），避免对没配库容的仓逐日空转。
+    日期一律用**日序数 int**（快路径）；`book` 给了就顺手跳过「两级都没配数据」的库容池
+    （缺口由 solve_schedule 的预算扫一次登记），避免对没配库容的仓逐日空转。
     """
     qty = float(order.quantity or 1.0)
     out = []
     for seg, (a, b) in zip(route.segments, route.offsets()):
-        sday = (dispatch + timedelta(days=float(a))).date()
-        eday = (dispatch + timedelta(days=float(b))).date()
+        sday = _ord(dispatch + timedelta(days=float(a)))
+        eday = _ord(dispatch + timedelta(days=float(b)))
         if seg.line_code:
             out.append(("capacity", f"{ST_LINE}{route.rcd}:{seg.line_code}", None, sday, qty))
         if seg.src_name:
@@ -316,28 +414,28 @@ def _slots(order: Order, route: Route, dispatch: datetime, arrival: datetime,
                 out.append(("capacity", f"{ST_CITY_ROAD}{city}", None, sday, qty))
     if capacity_only:
         return out
-    # 库容 ①：起点仓待发（发运日前 lookback 天，且不早于可发运日）
+    d_dispatch = _ord(dispatch)
     look = max(0, int(policy.storage_lookback_days))
+    # 库容 ①：起点仓待发（发运日前 lookback 天，且不早于可发运日）
     src_wh = order.src_wh or (route.segments[0].src_name if route.segments else "")
     if look and src_wh and window.ready is not None:
+        key = f"{ST_STORAGE}{src_wh}"
         fb = f"{ST_CITY_STORAGE}{order.src_city}" if order.src_city else None
-        if book is None or book.active("storage", f"{ST_STORAGE}{src_wh}", fb):
-            d_end = dispatch.date() - timedelta(days=1)
-            d_start = max(window.ready.date(), dispatch.date() - timedelta(days=look))
-            d = d_start
-            while d <= d_end:
-                out.append(("storage", f"{ST_STORAGE}{src_wh}", fb, d, qty))
-                d += timedelta(days=1)
+        if book is None or book.active("storage", key, fb):
+            d_end = d_dispatch - 1
+            d_start = max(_ord(window.ready), d_dispatch - look)
+            for d in range(d_start, d_end + 1):
+                out.append(("storage", key, fb, d, qty))
     # 库容 ②：目的仓到港待装（到达日 → 开船前一日；迟到的不占）
     dest_wh = route.dest or order.dest_wh
     if dest_wh and window.deadline is not None:
+        key = f"{ST_STORAGE}{dest_wh}"
         fb = f"{ST_CITY_STORAGE}{order.dest_city}" if order.dest_city else None
-        if book is None or book.active("storage", f"{ST_STORAGE}{dest_wh}", fb):
-            d_end = window.deadline.date() - timedelta(days=1)
-            d = arrival.date()
-            while d <= d_end:
-                out.append(("storage", f"{ST_STORAGE}{dest_wh}", fb, d, qty))
-                d += timedelta(days=1)
+        if book is None or book.active("storage", key, fb):
+            d_end = _ord(window.deadline) - 1
+            d_start = _ord(arrival)
+            for d in range(d_start, d_end + 1):
+                out.append(("storage", key, fb, d, qty))
     return out
 
 
@@ -369,8 +467,7 @@ class _Option:
     over_cap: float
     over_storage: float
     key: tuple
-    commit: tuple
-    usage: tuple
+    commit: tuple     # ((pool, pid, day_ord, qty, is_cap), ...)
     worst: tuple | None
 
 
@@ -388,31 +485,56 @@ def _evaluate(order: Order, route: Route, dispatch: datetime, window: TimeWindow
     if deadline is not None and arrival > deadline:
         late_hours = (arrival - deadline).total_seconds() / 3600.0
 
-    over_cap = over_sto = 0.0
-    congestion = ZERO
-    commit, usage = [], []
+    # ---- 热路径：内联解析 + 整数用量键 ----
+    used = book.used
+    cache = book._cache
+    surcharge_d = policy.congestion_surcharge
+    flat = surcharge_d > 0
+    thr = policy.congestion_threshold
+    over_cap = over_sto = 0.0        # 本单分摊的超容量（excess×qty/load，同槽各单之和=真实超量）
+    excess_cap = excess_sto = 0.0    # 槽位超量（v1.1 口径，仅用于排序键）
+    cong = ZERO
+    max_lvl = 0
+    commit = []
     worst = None
-    for kind, key, fb, day, qty in _slots(order, route, dispatch, arrival, window, policy,
-                                          book=book):
-        pool, limit = book.resolve(kind, key, fb, day)
+    for kind, key, fb, day_o, qty in _slots(order, route, dispatch, arrival, window, policy,
+                                            book=book):
+        ck = (kind, key, fb)
+        hit = cache.get(ck)
+        if hit is None:
+            hit = book.resolve(kind, key, fb, day_o)
+        pool, pid, limit = hit
         if pool is None:
             continue
-        used = book.load(pool, day)
-        if kind == "capacity" and limit is not None and limit > 0:
-            lvl = _congestion_level(used / limit, policy.congestion_threshold)
-            if lvl:
-                congestion += policy.congestion_surcharge * Decimal(str(qty)) * lvl
-            usage.append({"pool": pool, "day": _day_str(day), "qty": qty})
+        u = used.get(pid * _DS + day_o, 0.0)
+        is_cap = kind == "capacity"
         if limit is not None:
-            over = used + qty - limit
-            if over > 0:
-                if kind == "capacity":
-                    over_cap += over
+            excess = u + qty - limit
+            if excess > 0.0:
+                # 排序键沿用 v1.1 的「槽位超量」；报表按占用分摊 share（各单之和 = 真实超量）
+                load_after = u + qty
+                share = excess * qty / load_after if load_after > 0.0 else excess
+                if is_cap:
+                    over_cap += share
+                    excess_cap += excess
                 else:
-                    over_sto += over
-                if worst is None or over > worst[0]:
-                    worst = (round(over, 4), pool, _day_str(day))
-        commit.append((pool, day, qty))
+                    over_sto += share
+                    excess_sto += excess
+                if worst is None or excess > worst[0]:
+                    worst = (round(excess, 4), pool, _ord_iso(day_o))
+            if is_cap and limit > 0.0:
+                ratio = u / limit
+                if ratio >= thr:
+                    lvl = 4 if ratio >= 1.0 else min(
+                        3, 1 + int((ratio - thr) / max(1e-9, 1.0 - thr) * 3))
+                    if lvl > max_lvl:
+                        max_lvl = lvl
+                    if flat:
+                        cong += surcharge_d * Decimal(str(qty)) * lvl
+        commit.append((pool, pid, day_o, qty, is_cap, limit))
+
+    if max_lvl and policy.congestion_rate > 0:
+        cong += route.cost * policy.congestion_rate * max_lvl
 
     holding_days = 0
     if deadline is not None and arrival < deadline:
@@ -424,19 +546,94 @@ def _evaluate(order: Order, route: Route, dispatch: datetime, window: TimeWindow
                     + Decimal(str(round(late_hours, 4))) * policy.late_hour_penalty)
     else:
         late_pen = ZERO
-    over_units = over_cap + over_sto
-    overflow_pen = (Decimal(str(round(over_cap, 4))) * policy.capacity_overflow_penalty
-                    + Decimal(str(round(over_sto, 4))) * policy.storage_overflow_penalty)
-    # 字典序：① 是否迟到 ② 迟到小时 ③ 是否溢出 ④ 溢出量 ⑤ 运费+停车+拥挤价 ⑥ OTD ⑦ 确定性
+    excess_units = excess_cap + excess_sto
+    if over_cap > 1e-9 or over_sto > 1e-9:
+        overflow_pen = (Decimal(str(round(over_cap, 4))) * policy.capacity_overflow_penalty
+                        + Decimal(str(round(over_sto, 4))) * policy.storage_overflow_penalty)
+    else:
+        overflow_pen = ZERO
+    # 字典序：① 是否迟到 ② 迟到小时 ③ 是否溢出 ④ 溢出量（槽位超量，同 v1.1 选优口径）
+    #         ⑤ 运费+停车+拥挤价 ⑥ OTD ⑦ 确定性
     key = (1 if late_hours > 1e-9 else 0, round(late_hours, 6),
-           1 if over_units > 1e-9 else 0, round(over_units, 6),
-           float(freight + holding + congestion),
+           1 if excess_units > 1e-9 else 0, round(excess_units, 6),
+           float(freight + holding + cong),
            float(route.otd_days), str(route.rcd), int(offset))
     return _Option(route=route, dispatch=dispatch, arrival=arrival, offset=int(offset),
                    late_hours=late_hours, holding_days=holding_days, freight=freight,
-                   holding=holding, congestion=congestion, late_penalty=late_pen,
+                   holding=holding, congestion=cong, late_penalty=late_pen,
                    overflow_penalty=overflow_pen, over_cap=over_cap, over_storage=over_sto,
-                   key=key, commit=tuple(commit), usage=tuple(usage), worst=worst)
+                   key=key, commit=tuple(commit), worst=worst)
+
+
+def _apply(book: ResourceBook, opt: _Option) -> None:
+    used = book.used
+    meta = book.slot_meta
+    for _pool, pid, day_o, qty, _cap, _lim in opt.commit:
+        k = pid * _DS + day_o
+        used[k] = used.get(k, 0.0) + qty
+        if _lim is not None:
+            meta[k] = (_lim, _cap)
+
+
+def _unapply(book: ResourceBook, opt: _Option) -> None:
+    used = book.used
+    for _pool, pid, day_o, qty, _cap, _lim in opt.commit:
+        k = pid * _DS + day_o
+        v = used.get(k, 0.0) - qty
+        if v > 1e-12:
+            used[k] = v
+        else:
+            used.pop(k, None)
+
+
+def _d_over(book: ResourceBook, old: _Option, new: _Option) -> float:
+    """old → new 引起的**槽位级**超容台·日变化（book 当前不含该单）。
+
+    用于改进阶段的全局一致性判定：只认「总超容不增加」的移动，避免单键变好
+    却把别的单挤超容（外部性）。`old`/`new` 的 commit 已带 `(pool,pid,day,qty,is_cap,limit)`。
+    """
+    used = book.used
+    old_map: dict[int, list] = {}
+    for _p, pid, d, q, _cap, lim in old.commit:
+        k = pid * _DS + d
+        ent = old_map.get(k)
+        if ent is None:
+            old_map[k] = [q, lim]
+        else:
+            ent[0] += q
+            if ent[1] is None:
+                ent[1] = lim
+    new_map: dict[int, list] = {}
+    for _p, pid, d, q, _cap, lim in new.commit:
+        k = pid * _DS + d
+        ent = new_map.get(k)
+        if ent is None:
+            new_map[k] = [q, lim]
+        else:
+            ent[0] += q
+            if ent[1] is None:
+                ent[1] = lim
+    delta = 0.0
+    for k in set(old_map) | set(new_map):
+        oq, lim = old_map.get(k, (0.0, None))
+        nq, lim2 = new_map.get(k, (0.0, None))
+        l = lim if lim is not None else lim2
+        if l is None:
+            continue
+        base = used.get(k, 0.0)
+        before = base + oq - l
+        after = base + nq - l
+        if before > 0.0:
+            delta -= before
+        if after > 0.0:
+            delta += after
+    return delta
+
+
+def _is_bad(opt: _Option) -> bool:
+    """需要重点改进的单：迟到 / 有溢出 / 付了拥挤加价。"""
+    return (opt.late_hours > 1e-9 or opt.over_cap > 1e-9 or opt.over_storage > 1e-9
+            or opt.congestion > ZERO)
 
 
 # ---------------------------------------------------------------- 结果模型
@@ -504,6 +701,23 @@ class ScheduleResult:
             out["items"] = [it.as_dict() for it in self.items]
         return out
 
+    def objective_key(self) -> tuple:
+        return _objective(self.items)
+
+
+def _objective(items: list[ScheduleItem], slot_over: float | None = None) -> tuple:
+    """全局目标（字典序，越小越好）：未安排 → 迟到单数 → 迟到小时 → 超容台·日 → 运费+停车+拥挤。
+
+    `slot_over` 给了（池日级真实超量）就用它；否则退回按单汇总的溢出量。
+    """
+    un = sum(1 for it in items if it.status == STATUS_UNASSIGNED)
+    late = sum(1 for it in items if it.status == STATUS_LATE)
+    late_h = sum(it.late_hours for it in items if it.status == STATUS_LATE)
+    over = (slot_over if slot_over is not None
+            else sum(it.overflow_capacity + it.overflow_storage for it in items))
+    cost = sum((it.freight + it.holding_cost + it.congestion_cost for it in items), ZERO)
+    return (un, late, round(late_h, 4), round(over, 4), round(float(cost), 4))
+
 
 # ---------------------------------------------------------------- 主流程
 
@@ -535,7 +749,7 @@ def _block_constraints(blocks) -> list:
 
 def _prepare(order: Order, routes: list[Route], window: TimeWindow,
              policy: SchedulePolicy) -> dict:
-    """按硬口径（方式/单台上限/时间齐全）预筛路线；被筛的记原因。"""
+    """按硬口径（方式/单台上限/时间齐全）预筛路线，并展开候选 `(路线, 发运日, 偏移, n_max)`。"""
     rejected: list[str] = []
     kept: list[Route] = []
     if not routes:
@@ -556,48 +770,78 @@ def _prepare(order: Order, routes: list[Route], window: TimeWindow,
     elif window.deadline is None:
         rejected.append(reasons.MISSING_SCHEDULE)
         kept = []
-    return {"order": order, "window": window, "routes": kept, "rejected": rejected}
+    cands: list[tuple[Route, datetime, int, int]] = []
+    if kept and window.dispatch is not None:
+        for r in kept:
+            nm = _n_max(window.dispatch, r.otd_days, window.deadline)
+            for off in _offsets(nm, policy):
+                cands.append((r, window.dispatch + timedelta(days=off), off, nm))
+    return {"order": order, "window": window, "routes": kept, "rejected": rejected,
+            "cands": cands}
 
 
 def _priority_order(prepared: list[dict], policy: SchedulePolicy,
-                    book: ResourceBook) -> list[int]:
-    """按「紧张度优先」排顺序：紧的池所覆盖的单先排，刚性单（弹性小）先排。"""
-    if policy.priority_mode != "tightness":
+                    book: ResourceBook, mode: str | None = None) -> list[int]:
+    """排序口径：tightness（紧张度↓）/ slack（弹性小先）/ deadline（早截止先）/ input。"""
+    mode = mode or policy.priority_mode
+    if mode == "input":
         return list(range(len(prepared)))
-    demand: dict = {}
-    order_pools: list[list] = []
-    for info in prepared:
-        order, window, routes = info["order"], info["window"], info["routes"]
-        plist = []
-        if routes and window.dispatch is not None:
-            r = min(routes, key=lambda x: (x.cost_missing, x.cost, x.otd_days, x.rcd))
-            # 需求估算按「最晚按时发运日（JIT 日）」——有停车费偏好时，这才是单子真正会去的日子
-            nm = _n_max(window.dispatch, r.otd_days, window.deadline)
-            d0 = window.dispatch + timedelta(days=max(0, nm))
-            arrival = d0 + timedelta(days=float(r.otd_days))
-            for kind, key, fb, day, qty in _slots(order, r, d0, arrival,
-                                                   window, policy, capacity_only=True):
-                pool, limit = book.resolve(kind, key, fb, day)
-                if pool is not None and limit and limit > 0:
-                    k = (pool, _day_str(day))
-                    demand[k] = demand.get(k, 0.0) + qty
-                    if (k, limit) not in plist:
-                        plist.append((k, limit))
-        order_pools.append(plist)
-    tight = {k: demand[k] / limit for k, limit in
-             ((p, lim) for plist in order_pools for p, lim in plist) if limit}
+    if mode == "code":
+        # FIFO：按单号（订单生成顺序）先到先得，与输入数组顺序无关、可复现
+        rows = [(info["order"].order_code, i) for i, info in enumerate(prepared)]
+        rows.sort()
+        return [i for _c, i in rows]
+    if mode == "tightness":
+        demand: dict = {}
+        order_pools: list[list] = []
+        for info in prepared:
+            order, window, routes = info["order"], info["window"], info["routes"]
+            plist = []
+            if routes and window.dispatch is not None:
+                r = min(routes, key=lambda x: (x.cost_missing, x.cost, x.otd_days, x.rcd))
+                # 需求估算按「最晚按时发运日（JIT 日）」——停车费偏好下，这才是单子真正会去的日子
+                nm = _n_max(window.dispatch, r.otd_days, window.deadline)
+                d0 = window.dispatch + timedelta(days=max(0, nm))
+                arrival = d0 + timedelta(days=float(r.otd_days))
+                for kind, key, fb, day_o, qty in _slots(order, r, d0, arrival, window, policy,
+                                                         capacity_only=True, book=book):
+                    pool, pid, limit = book.resolve(kind, key, fb, day_o)
+                    if pool is not None and limit and limit > 0:
+                        k = (pid, day_o)
+                        demand[k] = demand.get(k, 0.0) + qty
+                        if (k, limit) not in plist:
+                            plist.append((k, limit))
+            order_pools.append(plist)
+        tight = {k: demand[k] / limit for k, limit in
+                 ((p, lim) for plist in order_pools for p, lim in plist) if limit}
+        rows = []
+        for i, info in enumerate(prepared):
+            order, window, routes = info["order"], info["window"], info["routes"]
+            t = max((tight.get(k, 0.0) for k, _ in order_pools[i]), default=0.0)
+            flex = 0
+            if routes and window.dispatch is not None:
+                for r in routes:
+                    nm = _n_max(window.dispatch, r.otd_days, window.deadline)
+                    flex += (nm + 1) if nm >= 0 else 1
+            dl = window.deadline.timestamp() if window.deadline else float("inf")
+            rows.append((i, round(t, 6), flex, dl, order.order_code))
+        rows.sort(key=lambda x: (-x[1], x[2], x[3], x[4]))
+        return [x[0] for x in rows]
+    # slack / deadline：弹性（最短窗口）+ 截止
     rows = []
     for i, info in enumerate(prepared):
         order, window, routes = info["order"], info["window"], info["routes"]
-        t = max((tight.get(k, 0.0) for k, _ in order_pools[i]), default=0.0)
         flex = 0
         if routes and window.dispatch is not None:
             for r in routes:
                 nm = _n_max(window.dispatch, r.otd_days, window.deadline)
                 flex += (nm + 1) if nm >= 0 else 1
         dl = window.deadline.timestamp() if window.deadline else float("inf")
-        rows.append((i, round(t, 6), flex, dl, order.order_code))
-    rows.sort(key=lambda x: (-x[1], x[2], x[3], x[4]))
+        rows.append((i, flex, dl, order.order_code))
+    if mode == "slack":
+        rows.sort(key=lambda x: (x[1], x[2], x[3]))
+    else:  # deadline（EDF）
+        rows.sort(key=lambda x: (x[2], x[1], x[3]))
     return [x[0] for x in rows]
 
 
@@ -631,6 +875,8 @@ def _item_from_option(order: Order, opt: _Option, window: TimeWindow) -> Schedul
     shifted = 0
     if window.dispatch is not None:
         shifted = max(0, (opt.dispatch.date() - window.dispatch.date()).days)
+    usage = tuple({"pool": p, "day": _ord_iso(d), "qty": q}
+                  for p, _pid, d, q, cap, _lim in opt.commit if cap)
     return ScheduleItem(
         order_code=order.order_code, status=status, route=opt.route,
         dispatch=opt.dispatch, arrival=opt.arrival, deadline=window.deadline,
@@ -640,10 +886,10 @@ def _item_from_option(order: Order, opt: _Option, window: TimeWindow) -> Schedul
         overflow_storage=opt.over_storage, overflow_penalty=opt.overflow_penalty,
         total_cost=opt.freight + opt.holding + opt.congestion + opt.late_penalty + opt.overflow_penalty,
         reasons=tuple(reasons_list), detail="；".join(bits), worst_overflow=opt.worst,
-        usage=opt.usage)
+        usage=usage)
 
 
-def _stats(items: list[ScheduleItem], elapsed: float) -> dict:
+def _stats(items: list[ScheduleItem], elapsed: float, extra: dict | None = None) -> dict:
     on_time = sum(1 for it in items if it.status == STATUS_ON_TIME)
     late = sum(1 for it in items if it.status == STATUS_LATE)
     unassigned = sum(1 for it in items if it.status == STATUS_UNASSIGNED)
@@ -653,7 +899,7 @@ def _stats(items: list[ScheduleItem], elapsed: float) -> dict:
     for it in items:
         for code in it.reasons:
             reason_counts[code] = reason_counts.get(code, 0) + 1
-    return {
+    out = {
         "orders": len(items),
         "on_time": on_time, "late": late, "unassigned": unassigned,
         "on_time_pct": round(100.0 * on_time / len(items), 3) if items else 0.0,
@@ -661,6 +907,8 @@ def _stats(items: list[ScheduleItem], elapsed: float) -> dict:
         "unassigned_pct": round(100.0 * unassigned / len(items), 3) if items else 0.0,
         "with_overflow_capacity": cap_over,
         "with_overflow_storage": sto_over,
+        "over_cap_units_total": round(sum(it.overflow_capacity for it in items), 2),
+        "over_storage_units_total": round(sum(it.overflow_storage for it in items), 2),
         "late_hours_total": round(sum(it.late_hours for it in items), 2),
         "holding_days_total": sum(it.holding_days for it in items),
         "freight_total": str(sum((it.freight for it in items), ZERO)),
@@ -670,20 +918,159 @@ def _stats(items: list[ScheduleItem], elapsed: float) -> dict:
         "overflow_penalty_total": str(sum((it.overflow_penalty for it in items), ZERO)),
         "total_cost": str(sum((it.total_cost for it in items), ZERO)),
         "reasons": dict(sorted(reason_counts.items(), key=lambda kv: -kv[1])),
-        "elapsed_s": round(elapsed, 3),
     }
+    if extra:
+        out.update(extra)
+    out["elapsed_s"] = round(elapsed, 3)
+    return out
+
+
+def _best_option(info: dict, book: ResourceBook, policy: SchedulePolicy, block_cons):
+    """在当前台账上对一条单的全部候选（路线 × 发运日）求最优；返回 `(best, blocked_any)`。"""
+    order, window, cands = info["order"], info["window"], info["cands"]
+    best: _Option | None = None
+    blocked = False
+    for route, dispatch, off, _nm in cands:
+        opt = _evaluate(order, route, dispatch, window, book, policy, block_cons, off)
+        if opt is None:
+            blocked = True
+            continue
+        if best is None or opt.key < best.key:
+            best = opt
+    return best, blocked
+
+
+def _greedy(prepared: list[dict], book: ResourceBook, policy: SchedulePolicy, block_cons,
+            order_idx: list[int]):
+    """贪心占位：按 `order_idx` 顺序逐单占当前台账下 key 最小的候选。"""
+    items: list[ScheduleItem | None] = [None] * len(prepared)
+    chosen: list[_Option | None] = [None] * len(prepared)
+    for i in order_idx:
+        info = prepared[i]
+        order, window, routes = info["order"], info["window"], info["routes"]
+        if not routes:
+            items[i] = _unassigned(order, window, info["rejected"])
+            continue
+        best, blocked = _best_option(info, book, policy, block_cons)
+        if best is None:
+            codes = [reasons.LINE_BLOCKED] if blocked else [reasons.NO_FEASIBLE_ROUTE]
+            items[i] = _unassigned(order, window, info["rejected"] + codes)
+            continue
+        _apply(book, best)
+        chosen[i] = best
+    return chosen, items
+
+
+def _move_metric(opt: _Option, d_over: float) -> tuple:
+    """改进阶段的移动评价（越小越好）：迟到 → 迟到小时 → 槽位超容变化 → 成本 → OTD/RCD/偏移。"""
+    return (1 if opt.late_hours > 1e-9 else 0, round(opt.late_hours, 6),
+            round(d_over, 6),
+            round(float(opt.freight + opt.holding + opt.congestion), 6),
+            float(opt.route.otd_days), str(opt.route.rcd), int(opt.offset))
+
+
+def _improve(prepared: list[dict], book: ResourceBook, policy: SchedulePolicy, block_cons,
+             chosen: list[_Option | None]) -> int:
+    """1-opt 改进：逐单撤下占位 → 在当前台账上重估当前选择与全部候选 → 更优就换。
+
+    接受规则（与全局字典序目标一致，防外部性）：
+      移动后 `(是否迟到, 迟到小时, 槽位超容变化, 本单运费+停车+拥挤, OTD, RCD, 偏移)`
+      严格小于「保持原位」才接受；其中槽位超容变化 `_d_over` 用池日级真实超量计算，
+      保证任何被接受的移动都不会让总超容变多（改走别的方式/日期只允许减超容或同超容下省成本）。
+
+    剪枝：原本不「坏」（不迟到/不溢出/不付拥挤价）且重估后「迟到/超容」维度未变
+    ⇒ 没有可挖的溢出/晚点改进，跳过全候选搜索（只花 1 次重估）。
+    多轮直到一轮无任何接受或 `improve_passes` 用尽。返回累计接受的调整次数。
+    """
+    passes = max(0, int(policy.improve_passes))
+    if passes <= 0:
+        return 0
+    total = 0
+    for _p in range(passes):
+        seq = [i for i, c in enumerate(chosen) if c is not None]
+        # 最「坏」的单排前面先改：迟到 → 溢出 → 拥挤加价 → 运费 高
+        seq.sort(key=lambda i: (
+            -int(chosen[i].late_hours > 1e-9),
+            -round(chosen[i].over_cap + chosen[i].over_storage, 4),
+            -float(chosen[i].congestion),
+            -float(chosen[i].freight),
+            prepared[i]["order"].order_code))
+        accepted = 0
+        for i in seq:
+            cur = chosen[i]
+            info = prepared[i]
+            order, window = info["order"], info["window"]
+            _unapply(book, cur)
+            cur2 = _evaluate(order, cur.route, cur.dispatch, window, book, policy, block_cons,
+                             cur.offset)
+            if cur2 is None:
+                _apply(book, cur)
+                continue
+            best = cur2
+            base_metric = _move_metric(cur2, 0.0)
+            # 只在「迟到/超容」维度有变化或原本就坏的单上搜全候选（纯拥挤价变化不搜，省时间）
+            if _is_bad(cur) or cur2.key[:4] != cur.key[:4]:
+                best_metric = base_metric
+                cur_rcd_off = (cur2.route.rcd, cur2.offset)
+                for route, dispatch, off, _nm in info["cands"]:
+                    if (route.rcd, off) == cur_rcd_off:
+                        continue
+                    cand = _evaluate(order, route, dispatch, window, book, policy, block_cons, off)
+                    if cand is None:
+                        continue
+                    cf = 1 if cand.late_hours > 1e-9 else 0
+                    if cf > base_metric[0]:
+                        continue
+                    ch = round(cand.late_hours, 6)
+                    if cf == base_metric[0] and ch > base_metric[1]:
+                        continue
+                    metric = _move_metric(cand, _d_over(book, cur2, cand))
+                    if metric < best_metric:
+                        best_metric = metric
+                        best = cand
+            if best is not cur2:
+                chosen[i] = best
+                _apply(book, best)
+                accepted += 1
+            elif cur2.key == cur.key:
+                chosen[i] = cur          # 未变，保留原对象
+                _apply(book, cur)
+            else:
+                chosen[i] = cur2
+                _apply(book, cur2)
+        total += accepted
+        if accepted == 0:
+            break
+    return total
+
+
+def _settle(prepared: list[dict], book: ResourceBook, policy: SchedulePolicy, block_cons,
+            chosen: list[_Option | None]) -> None:
+    """结算：按**最终**台账把每单当前选择重估一遍（拥挤价/超容以最终占位为准，报表自洽）。"""
+    for i, opt in enumerate(chosen):
+        if opt is None:
+            continue
+        info = prepared[i]
+        _unapply(book, opt)
+        new = _evaluate(info["order"], opt.route, opt.dispatch, info["window"],
+                        book, policy, block_cons, opt.offset)
+        if new is None:
+            _apply(book, opt)
+        else:
+            chosen[i] = new
+            _apply(book, new)
 
 
 def solve_schedule(order_routes, policy: SchedulePolicy | None = None,
                    limits: Mapping | None = None, *, blocks=None,
                    book: ResourceBook | None = None) -> ScheduleResult:
-    """v1.1 主入口：`order_routes = [(Order, [Route, ...]), ...]`。
+    """v1.2 主入口：`order_routes = [(Order, [Route, ...]), ...]`。
 
-    `limits` 是 `{池键: 台/日}`（或 `ResourceCapacity`）；也可直接传 `book` 复用台账/看缺口。
+    `limits` 是 `{池键: 台/日}`（或 `ResourceCapacity`）；也可直接传 `book` 复用配置。
     """
     t0 = _time.perf_counter()
     policy = policy or SchedulePolicy()
-    book = book or ResourceBook.from_limits(limits)
+    base_book = book or ResourceBook.from_limits(limits)
     block_cons = _block_constraints(blocks)
 
     prepared = []
@@ -695,51 +1082,56 @@ def solve_schedule(order_routes, policy: SchedulePolicy | None = None,
         kept = retain_routes(routes, policy.candidate_limit)
         prepared.append(_prepare(order, kept, window, policy))
 
-    order_idx = _priority_order(prepared, policy, book)
+    trials = tuple(policy.priority_trials) or (policy.priority_mode,)
+    best_items: list[ScheduleItem] | None = None
+    best_book: ResourceBook | None = None
+    best_obj: tuple | None = None
+    trial_log: list[dict] = []
+    total_accepted = 0
 
-    # 缺口预登记：每单用代表候选（第 1 条路线 × 最早发运日）把容量+库容池都解析一次，
-    # 保证「没配数据的池」即使后面被短路跳过、也能进缺口清单。
-    for info in prepared:
-        window, routes = info["window"], info["routes"]
-        if not routes or window.dispatch is None:
-            continue
-        r = routes[0]
-        arrival0 = window.dispatch + timedelta(days=float(r.otd_days))
-        for kind, key, fb, day, qty in _slots(info["order"], r, window.dispatch,
-                                              arrival0, window, policy):
-            book.resolve(kind, key, fb, day)
+    for mode in trials:
+        tb = _time.perf_counter()
+        run_book = base_book.clone()
+        # 缺口预登记：每单用代表候选（第 1 条路线 × 最早发运日）解析一次，保证
+        # 「没配数据的池」即使被短路跳过也能进缺口清单。
+        for info in prepared:
+            window, routes = info["window"], info["routes"]
+            if not routes or window.dispatch is None:
+                continue
+            r = routes[0]
+            arrival0 = window.dispatch + timedelta(days=float(r.otd_days))
+            for kind, key, fb, day_o, _qty in _slots(info["order"], r, window.dispatch,
+                                                     arrival0, window, policy):
+                run_book.resolve(kind, key, fb, day_o)
 
-    items: list[ScheduleItem | None] = [None] * len(prepared)
+        order_idx = _priority_order(prepared, policy, run_book, mode)
+        chosen, items = _greedy(prepared, run_book, policy, block_cons, order_idx)
+        accepted = _improve(prepared, run_book, policy, block_cons, chosen)
+        _settle(prepared, run_book, policy, block_cons, chosen)
+        total_accepted += accepted
 
-    for i in order_idx:
-        info = prepared[i]
-        order, window, routes = info["order"], info["window"], info["routes"]
-        if not routes:
-            items[i] = _unassigned(order, window, info["rejected"])
-            continue
-        best: _Option | None = None
-        blocked_any = False
-        for r in routes:
-            nm = _n_max(window.dispatch, r.otd_days, window.deadline)
-            for off in _offsets(nm, policy):
-                d = window.dispatch + timedelta(days=off)
-                opt = _evaluate(order, r, d, window, book, policy, block_cons, off)
-                if opt is None:
-                    blocked_any = True
-                    continue
-                if best is None or opt.key < best.key:
-                    best = opt
-        if best is None:
-            codes = [reasons.LINE_BLOCKED] if blocked_any else [reasons.NO_FEASIBLE_ROUTE]
-            items[i] = _unassigned(order, window, info["rejected"] + codes)
-            continue
-        for pool, day, qty in best.commit:
-            book.add(pool, day, qty)
-        items[i] = _item_from_option(order, best, window)
+        final_items: list[ScheduleItem] = []
+        for i, info in enumerate(prepared):
+            if chosen[i] is None:
+                final_items.append(items[i])
+            else:
+                final_items.append(_item_from_option(info["order"], chosen[i], info["window"]))
+        so = run_book.slot_over_total()
+        obj = _objective(final_items, so["capacity"] + so["storage"])
+        trial_log.append({
+            "mode": mode, "objective": [obj[0], obj[1], obj[2], obj[3], obj[4]],
+            "slot_over": so, "elapsed_s": round(_time.perf_counter() - tb, 3),
+            "improve_accepted": accepted,
+        })
+        if best_obj is None or obj < best_obj:
+            best_obj, best_items, best_book = obj, final_items, run_book
 
     elapsed = _time.perf_counter() - t0
-    final_items = [it for it in items if it is not None]
-    return ScheduleResult(items=final_items, data_gaps=book.gap_report(),
-                          fallbacks=book.fallback_report(),
-                          stats=_stats(final_items, elapsed),
-                          policy=policy, elapsed_s=elapsed)
+    stats = _stats(best_items, elapsed, {
+        "solver": "v1.2", "trial": trials[0] if len(trials) == 1 else "",
+        "trials": trial_log, "improve_accepted": total_accepted,
+        "slot_over": best_book.slot_over_total(),
+    })
+    return ScheduleResult(items=best_items, data_gaps=best_book.gap_report(),
+                          fallbacks=best_book.fallback_report(),
+                          stats=stats, policy=policy, elapsed_s=elapsed)
