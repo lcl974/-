@@ -1102,10 +1102,18 @@ class ScheduleResult:
     policy: SchedulePolicy
     elapsed_s: float
     trims: list[dict] = field(default_factory=list)   # 候选裁剪记录（谁被砍、为什么）
+    verify_report: object | None = None                # solve_schedule(verify=True) 自动验收报告
+
+    @property
+    def verify_ok(self) -> bool | None:
+        """自动验算结论：None=未验算；True=无 ERROR；False=有 ERROR（看 verify_report）。"""
+        return None if self.verify_report is None else bool(self.verify_report.ok)
 
     def as_dict(self, include_items: bool = False) -> dict:
         out = {"stats": self.stats, "data_gaps": self.data_gaps,
                "fallbacks": self.fallbacks, "elapsed_s": round(self.elapsed_s, 3)}
+        if self.verify_report is not None:
+            out["verify"] = self.verify_report.as_dict()
         if include_items:
             out["items"] = [it.as_dict() for it in self.items]
             out["candidate_trims"] = self.trims
@@ -1815,11 +1823,17 @@ def _trial_worker(args):
 
 def solve_schedule(order_routes, policy: SchedulePolicy | None = None,
                    limits: Mapping | None = None, *, blocks=None,
-                   book: ResourceBook | None = None, workers: int | None = None) -> ScheduleResult:
+                   book: ResourceBook | None = None, workers: int | None = None,
+                   verify: bool = True,
+                   verify_expect_rail_legs: int | None = None) -> ScheduleResult:
     """主入口：`order_routes = [(Order, [Route, ...]), ...]`。
 
     `limits` 是 `{池键: 台/日}`（或 `ResourceCapacity`）；也可直接传 `book` 复用配置。
     `workers`：`parallel_trials=True` 时多进程数量（默认 = min(起点数, CPU 核数)）。
+    `verify`：求解完在算法内部自动做一遍独立验算（默认 True），报告挂在
+    `result.verify_report`（`result.verify_ok` / `result.as_dict()["verify"]`）；
+    高速压测/只要解不要验算时传 `verify=False`（不计入 `elapsed_s`，单独记在报告里）。
+    `verify_expect_rail_legs`：验算时对铁路方案期望的运单段数（业务三运单传 3；None 不查段数）。
     """
     t0 = _time.perf_counter()
     policy = policy or SchedulePolicy()
@@ -1885,7 +1899,18 @@ def solve_schedule(order_routes, policy: SchedulePolicy | None = None,
         "fast_path": bool(policy.fast_path),
         "parallel_trials": bool(policy.parallel_trials and len(trials) > 1),
     })
-    return ScheduleResult(items=best["items"], data_gaps=best["gaps"],
-                          fallbacks=best["fallbacks"],
-                          stats=stats, policy=policy, elapsed_s=elapsed,
-                          trims=trim_records)
+    result = ScheduleResult(items=best["items"], data_gaps=best["gaps"],
+                            fallbacks=best["fallbacks"],
+                            stats=stats, policy=policy, elapsed_s=elapsed,
+                            trims=trim_records)
+    if verify:
+        from .verify import verify_schedule   # 延迟导入：verify 依赖本模块，避免循环导入
+        rep = verify_schedule(
+            result, order_routes, limits=limits,
+            book=base_book if (limits is not None or book is not None) else None,
+            policy=policy, expect_rail_legs=verify_expect_rail_legs)
+        result = replace(result, verify_report=rep)   # ScheduleResult 是 frozen，用 replace 挂报告
+        stats["verify"] = {"ok": rep.ok, "error_count": len(rep.errors),
+                           "warn_count": len(rep.warnings),
+                           "elapsed_s": round(rep.elapsed_s, 3)}
+    return result

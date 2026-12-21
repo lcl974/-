@@ -150,7 +150,7 @@ def run_variant(pairs, limits, **kw):
     params.update(kw)
     pol = SchedulePolicy(**params)
     t = time.perf_counter()
-    res = solve_schedule(pairs, pol, limits)
+    res = solve_schedule(pairs, pol, limits, verify=False)
     t = time.perf_counter() - t
     out = summarize(res)
     out["wall_s"] = round(t, 2)

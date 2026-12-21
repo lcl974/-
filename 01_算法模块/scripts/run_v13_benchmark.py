@@ -107,7 +107,7 @@ def main():
                         f"cand_limit={pol.candidate_limit}"
             doc["variants"][f"{sc}|{name}"] = pol_label
             t = time.perf_counter()
-            res = solve_schedule(pairs, pol, lim)
+            res = solve_schedule(pairs, pol, lim, verify=False)
             row = summarize(res)
             row["wall_s"] = round(time.perf_counter() - t, 2)
             row["policy"] = pol_label

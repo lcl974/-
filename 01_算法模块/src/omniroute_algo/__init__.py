@@ -25,8 +25,8 @@
 | `capacity` | `ResourceCapacity` / `CapacityLedger`：资源×日容量与容量修复 | S4 |
 | `fallback` | 公路兜底 + 风险告警 + 每单 2 备选 | S5 |
 | `engine` | 两阶段总装：实体+策略 → 候选 → 约束 → 容量 → 兜底/备选 | S6 |
-| `scheduler` | v1.1~v1.3 排程器：软罚分理 / 城市兜底 + 缺口清单 / 库容 / 停车费 / 1-opt 改进 / 多起点 / 刚性预留 / Pareto 候选 / 放宽召回 | S8 |
-| `verify` | 求解结果独立验算：运单头尾相接 / 出发+运输 ≤ 离港 / 成本与资源复算 | S9 |
+| `scheduler` | v1.4 排程器：软罚分理 / 城市兜底 + 缺口清单 / 库容 / 停车费 / 1-opt 改进 / 多起点 / 刚性预留 / Pareto 候选 / 放宽召回；`solve_schedule(verify=True)` 默认求解后自动验算 | S8 |
+| `verify` | 求解结果独立验算：运单头尾相接 / 出发+运输 ≤ 离港 / 成本与资源复算；报告挂在 `ScheduleResult.verify_report` | S9 |
 
 后续阶段：前端展示（S7）、求解内核插件化。
 """

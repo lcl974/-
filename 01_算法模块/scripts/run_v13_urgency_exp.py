@@ -88,7 +88,7 @@ def main():
     for sc in ("S2", "S3"):
         for name, pol in variants(sc):
             t = time.perf_counter()
-            res = solve_schedule(pairs, pol, limits[sc])
+            res = solve_schedule(pairs, pol, limits[sc], verify=False)
             row = v12.summarize(res)
             row["wall_s"] = round(time.perf_counter() - t, 2)
             row["policy"] = (f"mode={pol.priority_mode} thr={pol.urgency_threshold_days} "

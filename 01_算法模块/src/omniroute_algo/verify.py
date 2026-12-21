@@ -24,6 +24,7 @@
 - `WARN`：软约束/信息（例如池日超容——本算法允许超了也分理；铁路方案段数提示）。
 
 入口：
+- **自动**：`solve_schedule(..., verify=True)` 求解完自动调用本模块，报告在 `result.verify_report`；
 - `verify_schedule(result_or_items, order_routes, limits=..., ...)` → `VerifyReport`
 - `waybills(items, ...)` → 运单级明细（每段一张运单，带前段衔接状态与离港余量）
 - `items_from_csv(path)` → 读回 `求解明细_*.csv`（对历史产出做事后验算）

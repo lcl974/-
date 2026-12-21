@@ -344,7 +344,9 @@ def main():
     else:
         policy = PRESETS[args.preset]()
         ts = time.perf_counter()
-        res = solve_schedule(pairs, policy, limits or None)
+        # verify=False：本脚本下方要按 --rails/--expect-rail-legs 显式验算（含三运单结构），
+        # 避免 solve_schedule 内部默认验算白跑一遍
+        res = solve_schedule(pairs, policy, limits or None, verify=False)
         solve_elapsed = round(time.perf_counter() - ts, 3)
         print(f"求解完成 {solve_elapsed}s：on_time={res.stats['on_time']} late={res.stats['late']} "
               f"unassigned={res.stats['unassigned']} slot_over={res.stats.get('slot_over')}", flush=True)

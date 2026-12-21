@@ -59,7 +59,7 @@ def strip(row):
 
 def run_one(pairs, limits, policy, name):
     t = time.perf_counter()
-    res = solve_schedule(pairs, policy, limits)
+    res = solve_schedule(pairs, policy, limits, verify=False)
     wall = time.perf_counter() - t
     return res, summarize(res, wall)
 

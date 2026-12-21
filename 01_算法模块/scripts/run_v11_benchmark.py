@@ -274,7 +274,7 @@ def main():
                               congestion_ladder=(), reserve_rigid=False, widen_on_late=False)
 
     # ---- 场景 S1：无产能/库容数据（全部记缺口）----
-    res_s1 = solve_schedule(pairs, _v11_policy(), {})
+    res_s1 = solve_schedule(pairs, _v11_policy(), {}, verify=False)
     out["scenarios"]["S1_无产能数据"] = {"v11": res_s1.as_dict()}
     print("\n[S1 无产能数据] v1.1:", json.dumps(res_s1.stats, ensure_ascii=False), flush=True)
     print(f"  gap 条目 {len(res_s1.data_gaps)}，fallback 条目 {len(res_s1.fallbacks)}")
@@ -284,7 +284,7 @@ def main():
     if not args.no_baseline:
         sc2["v10_baseline"] = run_v10_baseline(pairs, plan_rows, limits)
         print("[S2 假设产能] v1.0 基线:", json.dumps(sc2["v10_baseline"], ensure_ascii=False), flush=True)
-    res_s2 = solve_schedule(pairs, _v11_policy(), limits)
+    res_s2 = solve_schedule(pairs, _v11_policy(), limits, verify=False)
     sc2["v11"] = res_s2.as_dict()
     out["scenarios"]["S2_假设产能"] = sc2
     print("[S2 假设产能] v1.1:", json.dumps(res_s2.stats, ensure_ascii=False), flush=True)

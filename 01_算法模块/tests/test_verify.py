@@ -383,5 +383,58 @@ class CsvRoundTripTest(unittest.TestCase):
         self.assertEqual([x["link"] for x in rows], ["START", "OK", "OK"])
 
 
+class AutoVerifyInSolveTest(unittest.TestCase):
+    """验算已并入算法主入口：solve_schedule 默认求解完自动验算并挂报告。"""
+
+    def test_solve_auto_verifies_and_attaches_report(self):
+        o = order()
+        r = rail3_route()
+        res = solve_one(o, [r])
+        self.assertIsNotNone(res.verify_report)
+        self.assertTrue(res.verify_ok)
+        self.assertTrue(res.verify_report.ok, res.verify_report.to_text())
+        self.assertEqual(res.verify_report.summary["waybills"], 3)
+        self.assertEqual(res.stats["verify"]["ok"], True)
+        self.assertEqual(res.stats["verify"]["error_count"], 0)
+        d = res.as_dict()
+        self.assertIn("verify", d)
+        self.assertTrue(d["verify"]["ok"])
+        self.assertEqual(d["verify"]["summary"]["rail_leg_count_hist"], {"3": 1})
+
+    def test_solve_expect_rail_legs_forwarded(self):
+        o = order()
+        r = rail3_route()
+        pol = SchedulePolicy(priority_mode="input", priority_trials=(), improve_passes=0)
+        res3 = solve_schedule([(o, [r])], pol, limits_for(), verify_expect_rail_legs=3)
+        self.assertTrue(res3.verify_ok)
+        self.assertEqual(res3.verify_report.warnings, [])
+        res2 = solve_schedule([(o, [r])], pol, limits_for(), verify_expect_rail_legs=2)
+        self.assertIn("RAIL_LEG_COUNT", codes(res2.verify_report, "warnings"))
+
+    def test_solve_verify_false_skips(self):
+        o = order()
+        r = rail3_route()
+        pol = SchedulePolicy(priority_mode="input", priority_trials=(), improve_passes=0)
+        res = solve_schedule([(o, [r])], pol, limits_for(), verify=False)
+        self.assertIsNone(res.verify_report)
+        self.assertIsNone(res.verify_ok)
+        self.assertNotIn("verify", res.as_dict())
+        self.assertNotIn("verify", res.stats)
+
+    def test_solve_auto_verify_flags_over_capacity_as_warn(self):
+        # 两单只有同一天能发（刚性撞车）→ 仓 1 台/日，池日超运力 1 台·日
+        o1 = order("A", avail=datetime(2026, 12, 9, 9, 0), smil=datetime(2026, 12, 10, 13, 0))
+        o2 = order("B", avail=datetime(2026, 12, 9, 9, 0), smil=datetime(2026, 12, 10, 13, 0))
+        r = road_route(otd=1.0)
+        lim = dict(limits_for())
+        lim["point:南京仓"] = 1
+        pol = SchedulePolicy(priority_mode="input", priority_trials=(), improve_passes=0)
+        res = solve_schedule([(o1, [r]), (o2, [r])], pol, lim)
+        self.assertTrue(res.verify_ok)                     # 超容是软约束 → 只有 WARN
+        self.assertEqual(res.stats["verify"]["warn_count"], 1)
+        self.assertIn("SLOT_OVER_CAPACITY", codes(res.verify_report, "warnings"))
+        self.assertEqual(res.verify_report.summary["resource"]["over_capacity_units"], 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
