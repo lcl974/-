@@ -1,0 +1,57 @@
+{
+  "run_name": "示例：最小提交",
+  "client_request_id": "example-20261124-001",
+  "data_profile": "json_push",
+  "objective": {"type": "min_total_cost"},
+  "constraints": {
+    "mode_share_min": {"rail": 0.3},
+    "forbidden_modes": []
+  },
+  "options": {
+    "algorithm": "standard",
+    "time_limit_s": 600
+  },
+  "orders": [
+    {
+      "order_code": "EX0001",
+      "available_time": "2026-11-10T00:00:00+08:00",
+      "src_province": "上海",
+      "src_city": "上海",
+      "src_wh": "安亭库",
+      "dest_province": "广东",
+      "dest_city": "广州",
+      "dest_wh": "广州库",
+      "real_mode": "",
+      "vesselvoyage": "",
+      "smil_leaving_time": "2026-11-10T18:00:00+08:00",
+      "departure_base": "安亭",
+      "arrival_base": "广州",
+      "cost": null,
+      "src_out_time": "2026-11-10T08:00:00+08:00",
+      "dest_in_time": "2026-11-12T20:00:00+08:00"
+    }
+  ],
+  "routes": [
+    {
+      "rcd": "RCD-EX-01",
+      "rc": "示例路由",
+      "src_city": "上海",
+      "dest": "广州",
+      "trans_mode": "R",
+      "declared_split": "1",
+      "segments": [
+        {
+          "tpl": "TPL-EX-01",
+          "src_wh": "安亭库",
+          "src_city": "上海",
+          "dest_wh": "广州库",
+          "dest_city": "广州",
+          "trans_mode": "R",
+          "otd_days": 2,
+          "cost": 1800.0,
+          "kilo": 1200
+        }
+      ]
+    }
+  ]
+}

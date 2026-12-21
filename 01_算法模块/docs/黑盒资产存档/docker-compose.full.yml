@@ -1,0 +1,130 @@
+# 物流网络规划 · 完整链路编排（算法 + 业务系统）
+#
+# ⚠️ 这个文件不是开箱即用的，需要先把 Team 三仓克隆到 ./team/ 目录下：
+#
+#   mkdir -p team
+#   git clone <backend 仓地址>  team/backend
+#   git clone <frontend 仓地址> team/frontend
+#
+# 然后：
+#   docker compose -f docker-compose.full.yml up -d
+#
+# 只用算法服务的话，用默认的 docker-compose.yml 就够了。
+
+services:
+  # ── 算法服务 ──
+  algorithm:
+    build:
+      context: ./algorithm
+      dockerfile: Dockerfile
+    image: omniroute-algorithm:1.0
+    container_name: omniroute-algorithm
+    restart: unless-stopped
+    ports:
+      - "${SOLVERBOX_PORT:-8801}:8801"
+    environment:
+      SOLVERBOX_PORT: "8801"
+      SOLVERBOX_HOST: "0.0.0.0"
+      SOLVERBOX_HOME: /app/runtime
+      SOLVERBOX_ORACLE_DSN: "${SOLVERBOX_ORACLE_DSN:-}"
+      SOLVERBOX_ORACLE_LIB_DIR: "${SOLVERBOX_ORACLE_LIB_DIR:-}"
+      SOLVERBOX_ORACLE_SCHEMA: "${SOLVERBOX_ORACLE_SCHEMA:-OMNI}"
+      SOLVERBOX_MAX_CONCURRENT_TASKS: "${SOLVERBOX_MAX_CONCURRENT_TASKS:-3}"
+      JIUYU_CBC_PATH: /app/solverbox_entry.dist/pulp/solverdir/cbc/linux/i64/cbc
+    volumes:
+      - algorithm-runtime:/app/runtime
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8801/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    mem_limit: 4g
+    networks: [omniroute]
+
+  # ── 业务后端 ──
+  team-backend:
+    build:
+      context: ./team/backend
+      dockerfile: Dockerfile
+    image: omniroute-team-backend:1.0
+    container_name: omniroute-team-backend
+    restart: unless-stopped
+    depends_on:
+      algorithm:
+        condition: service_healthy
+    ports:
+      - "${TEAM_API_PORT:-8765}:8765"
+    environment:
+      OMNIROUTE_SOLVER: remote
+      OMNIROUTE_REMOTE_URL: http://algorithm:8801
+      OMNIROUTE_REMOTE_TIER: "${OMNIROUTE_REMOTE_TIER:-standard}"
+      OMNIROUTE_OMNI_DSN: "${OMNIROUTE_OMNI_DSN:-}"
+      OMNIROUTE_OMNI_SCHEMA: "${OMNIROUTE_OMNI_SCHEMA:-OMNI}"
+      OMNIROUTE_OMNI_LIB_DIR: "${OMNIROUTE_OMNI_LIB_DIR:-}"
+      TASK_CLAIM_ON_CREATE: "${TASK_CLAIM_ON_CREATE:-false}"
+      INSTANCE_ID: "${INSTANCE_ID:-}"
+      # 附属表（账号/权限/场景）缺失时是否放行；缺失时登录/权限功能不可用，但求解主链路不受影响
+      OMNIROUTE_ALLOW_MISSING_TABLES: "${OMNIROUTE_ALLOW_MISSING_TABLES:-false}"
+      # 鉴权开关：不设=开启(1)；设 0 关闭鉴权仅供测试环境，正式部署务必不设或设 1
+      OMNIROUTE_AUTH: "${OMNIROUTE_AUTH:-1}"
+      # 入队后叫醒 worker（省掉最多 1 秒扫描等待）；连不上也不影响，worker 仍有 1 秒轮询兜底
+      OMNIROUTE_WORKER_WAKE_URL: "http://team-worker:8090"
+    volumes:
+      - team-runtime:/app/runtime
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8765/api/v1/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    networks: [omniroute]
+
+  # ── 求解 worker（必须：后端只入队，真正计算由 worker 消费）──
+  team-worker:
+    image: omniroute-team-backend:1.0
+    container_name: omniroute-team-worker
+    restart: unless-stopped
+    depends_on:
+      team-backend:
+        condition: service_healthy
+    command: ["python", "-m", "omniroute.worker"]
+    environment:
+      OMNIROUTE_SOLVER: remote
+      OMNIROUTE_REMOTE_URL: http://algorithm:8801
+      OMNIROUTE_REMOTE_TIER: "${OMNIROUTE_REMOTE_TIER:-standard}"
+      OMNIROUTE_OMNI_DSN: "${OMNIROUTE_OMNI_DSN:-}"
+      OMNIROUTE_OMNI_SCHEMA: "${OMNIROUTE_OMNI_SCHEMA:-OMNI}"
+      OMNIROUTE_OMNI_LIB_DIR: "${OMNIROUTE_OMNI_LIB_DIR:-}"
+      OMNIROUTE_ALLOW_MISSING_TABLES: "${OMNIROUTE_ALLOW_MISSING_TABLES:-false}"
+      OMNIROUTE_AUTH: "${OMNIROUTE_AUTH:-1}"
+      # 唤醒口（仅容器内网络，不映射宿主机）；轮询兜底保持 1 秒，库压力不变
+      OMNIROUTE_WORKER_WAKE_PORT: "8090"
+      OMNIROUTE_WORKER_POLL_S: "5.0"
+      INSTANCE_ID: "${INSTANCE_ID:-}"
+    volumes:
+      - team-runtime:/app/runtime
+    networks: [omniroute]
+
+  # ── 业务前端 ──
+  team-frontend:
+    build:
+      context: ./team/frontend
+      dockerfile: Dockerfile
+    image: omniroute-team-frontend:1.0
+    container_name: omniroute-team-frontend
+    restart: unless-stopped
+    depends_on:
+      team-backend:
+        condition: service_started
+    ports:
+      - "${TEAM_FRONTEND_PORT:-5173}:80"
+    networks: [omniroute]
+
+networks:
+  omniroute:
+    driver: bridge
+
+volumes:
+  algorithm-runtime:
+  team-runtime:

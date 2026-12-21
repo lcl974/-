@@ -1,0 +1,45 @@
+# 物流网络规划 · 算法独立版 —— 只起算法服务（开箱即用）
+#
+# 这是默认编排：只启动算法服务一个容器，拉下来配好 .env 就能用。
+# 业务系统（Team 三仓）不在本仓，如需完整链路请看 docker-compose.full.yml。
+#
+# 用法：
+#   cp .env.example .env   # 填写配置
+#   docker compose up -d
+#   curl http://127.0.0.1:8801/v1/health
+
+services:
+  algorithm:
+    build:
+      context: ./algorithm
+      dockerfile: Dockerfile
+    image: omniroute-algorithm:1.0
+    container_name: omniroute-algorithm
+    restart: unless-stopped
+    ports:
+      - "${SOLVERBOX_PORT:-8801}:8801"
+    environment:
+      SOLVERBOX_PORT: "8801"
+      SOLVERBOX_HOST: "0.0.0.0"        # 容器内必须监听全部网卡，对外由端口映射 + 宿主机防火墙控制
+      SOLVERBOX_HOME: /app/runtime
+      # 只在「算法直接写库」模式下才需要下面三项；只返回结果不落库时留空
+      SOLVERBOX_ORACLE_DSN: "${SOLVERBOX_ORACLE_DSN:-}"
+      SOLVERBOX_ORACLE_LIB_DIR: "${SOLVERBOX_ORACLE_LIB_DIR:-}"
+      SOLVERBOX_ORACLE_SCHEMA: "${SOLVERBOX_ORACLE_SCHEMA:-OMNI}"
+      SOLVERBOX_MAX_CONCURRENT_TASKS: "${SOLVERBOX_MAX_CONCURRENT_TASKS:-3}"
+      # 鉴权开关：不设=开启(1)；设 0 关闭鉴权仅供测试环境，正式部署务必不设或设 1
+      OMNIROUTE_AUTH: "${OMNIROUTE_AUTH:-1}"
+      JIUYU_CBC_PATH: /app/solverbox_entry.dist/pulp/solverdir/cbc/linux/i64/cbc
+    volumes:
+      - algorithm-runtime:/app/runtime
+    healthcheck:
+      # 基础镜像是 ubuntu:24.04（无 python），必须用 curl 做健康检查
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8801/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    mem_limit: 4g
+
+volumes:
+  algorithm-runtime:

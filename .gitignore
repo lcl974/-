@@ -1,0 +1,17 @@
+# ── 大数据文件（可复现，不入库；说明文档仍入库）──
+03_订单数据/*.csv
+03_订单数据/*.xlsx
+~$*
+
+# ── 凭据 / 本地配置 ──
+.env
+*.env.local
+config.toml
+
+# ── 运行时缓存（01_算法模块/.gitignore 已有，这里兜底）──
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+*.log

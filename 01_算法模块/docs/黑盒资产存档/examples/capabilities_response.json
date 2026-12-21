@@ -1,0 +1,19 @@
+{
+  "_comment": "GET /v1/capabilities 返回示例（2026-11-24 22:17 实测，三档已开放）",
+  "version": "1.0",
+  "profiles": [
+    {"key": "fast", "expected_s": 5, "precision": "approximate"},
+    {"key": "standard", "expected_s": 15, "precision": "optimal"},
+    {"key": "optimal", "expected_s": 60, "precision": "optimal"}
+  ],
+  "objectives": ["min_total_cost", "min_total_otd", "min_weighted"],
+  "constraints": ["mode_share_min", "forbidden_modes", "station_open_close"],
+  "data_profiles": ["json_push", "v2_oracle"],
+  "result_modes": ["api", "oracle"],
+  "limits": {
+    "max_orders_json_push": 200000,
+    "concurrent_tasks": 3,
+    "max_time_limit_s": 1800,
+    "queue_max_minutes": 30
+  }
+}

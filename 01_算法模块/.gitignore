@@ -1,0 +1,39 @@
+# ── 配置与凭据（绝不能进仓）──
+.env
+*.env.local
+config.toml
+!config.example.toml
+
+# ── 算法服务二进制（2026-11-26 起改走 Git LFS 上传，见 dist/README.md）──
+algorithm/solverbox_entry
+algorithm/solverbox_entry.exe
+algorithm/solverbox_entry.dist/
+algorithm/instantclient/
+algorithm/instantclient*/
+algorithm/runtime/
+# dist/ 下的 *.tar.gz 现在要进仓（LFS 托管），不再忽略
+
+# ── 业务系统（从各自 GitLab 仓 clone 到此目录，不纳入本仓）──
+team/
+team/backend/
+team/frontend/
+team/docs/
+
+# ── 运行时与日志 ──
+runtime/
+*.log
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# ── 系统垃圾 ──
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── 本机临时脚本 ──
+.tmp/
+
+# ── v1.1 发布包大文件：不进仓（物理文件留本机存档，GitLab 配额释放靠历史清除）──
+docs/黑盒资产存档/dist/*.tar.gz

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omniroute-algo"
+version = "0.1.0"
+description = "途策算法层：领域实体、时间窗、策略覆盖、约束校验、成本与软时间窗惩罚（纯 Python，无 IO）"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# `solverbox` 旧内核（可选，不进 backend 安装）：需要 ortools/numpy 等，按需单独装。
+kernel = ["ortools>=9.0", "numpy>=1.26"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
