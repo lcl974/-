@@ -1,0 +1,189 @@
+{
+ "meta": {
+  "date": "2026-12-21",
+  "tag": "standard_S2_single",
+  "orders_file": "03_订单数据/OMNI订单_20261221.csv",
+  "orders": 14469,
+  "scenario": "S2",
+  "limits": {
+   "cap_k": 0.8,
+   "sto_k": 0.9,
+   "num_limits": 85,
+   "gap_city": "厦门市",
+   "rules": "运力=ceil(峰值×0.8)，库容=ceil(峰值×0.9)"
+  },
+  "limits_rules": "运力=ceil(峰值×0.8)，库容=ceil(峰值×0.9)",
+  "num_limits": 85,
+  "rails": "single",
+  "rails_desc": "R 公路单段 + W 铁路单段（假设直达）",
+  "preset": "standard",
+  "solve_elapsed_s": 18.795,
+  "items_csv": null,
+  "verify_elapsed_s": 7.324
+ },
+ "report": {
+  "ok": true,
+  "checked_orders": 14469,
+  "error_count": 0,
+  "warn_count": 13,
+  "errors": {},
+  "warnings": {
+   "SLOT_OVER_STORAGE": {
+    "count": 13,
+    "label": "池日超库容（软约束，允许但需列明）",
+    "samples": [
+     {
+      "order_code": "",
+      "message": "storage:SMPV郑州华夏库@2026-10-27 用 218 超额度 217（超 1 台·日）"
+     },
+     {
+      "order_code": "",
+      "message": "storage:SMPV郑州华夏库@2026-10-28 用 218 超额度 217（超 1 台·日）"
+     },
+     {
+      "order_code": "",
+      "message": "storage:连云港东方港务分公司（东泰码头）@2026-12-16 用 1275 超额度 1205（超 70 台·日）"
+     },
+     {
+      "order_code": "",
+      "message": "storage:连云港东方港务分公司（东泰码头）@2026-11-24 用 1321 超额度 1205（超 116 台·日）"
+     },
+     {
+      "order_code": "",
+      "message": "city-storage:上海市@2026-12-16 用 306 超额度 287（超 19 台·日）"
+     },
+     {
+      "order_code": "",
+      "message": "storage:全品牌SMIL凯天库@2026-10-29 用 76 超额度 72（超 4 台·日）"
+     },
+     {
+      "order_code": "",
+      "message": "storage:烟台港滚装码头公司@2026-11-09 用 118 超额度 92（超 26 台·日）"
+     },
+     {
+      "order_code": "",
+      "message": "storage:海通太仓码头@2026-10-31 用 186 超额度 168（超 18 台·日）"
+     },
+     {
+      "order_code": "",
+      "message": "storage:龙潭港@2026-11-11 用 26 超额度 24（超 2 台·日）"
+     },
+     {
+      "order_code": "",
+      "message": "storage:中远630堆场@2026-12-12 用 32 超额度 16（超 16 台·日）"
+     }
+    ]
+   }
+  },
+  "summary": {
+   "orders": 14469,
+   "items": 14469,
+   "checked_orders": 14469,
+   "assigned": 14469,
+   "on_time": 14468,
+   "late": 1,
+   "unassigned": 0,
+   "late_hours_total": 21.8,
+   "holding_days_total": 22565,
+   "freight_total": "10632530.40",
+   "holding_cost_total": "112825",
+   "congestion_cost_total": "558850.0",
+   "late_penalty_total": "1002179.8800",
+   "overflow_penalty_total": "1774892.5000",
+   "total_cost": "14081277.7800",
+   "assigned_by_mode": {
+    "R": 1429,
+    "W": 13040
+   },
+   "waybills": 14469,
+   "rail_orders": 13040,
+   "rail_leg_count_hist": {
+    "1": 13040
+   },
+   "rail_expect_legs": null,
+   "usage_trace_checked_orders": 14469,
+   "gaps": 13,
+   "fallbacks": 16,
+   "resource": {
+    "checked": true,
+    "pools_configured": 85,
+    "pool_days_used": 2177,
+    "over_capacity_units": 0.0,
+    "over_storage_units": 355.0,
+    "over_pool_days": 13,
+    "over_capacity_orders": 0,
+    "over_storage_orders": 3979,
+    "item_share_capacity": 0.0,
+    "item_share_storage": 355.0,
+    "worst": [
+     {
+      "code": "SLOT_OVER_STORAGE",
+      "pool": "storage:连云港东方港务分公司（东泰码头）",
+      "day": "2026-11-24",
+      "used": 1321.0,
+      "limit": 1205.0,
+      "over": 116.0
+     },
+     {
+      "code": "SLOT_OVER_STORAGE",
+      "pool": "storage:连云港东方港务分公司（东泰码头）",
+      "day": "2026-12-16",
+      "used": 1275.0,
+      "limit": 1205.0,
+      "over": 70.0
+     },
+     {
+      "code": "SLOT_OVER_STORAGE",
+      "pool": "storage:青岛中远-黄岛装箱点",
+      "day": "2026-12-23",
+      "used": 135.0,
+      "limit": 83.0,
+      "over": 52.0
+     },
+     {
+      "code": "SLOT_OVER_STORAGE",
+      "pool": "storage:烟台港滚装码头公司",
+      "day": "2026-11-09",
+      "used": 118.0,
+      "limit": 92.0,
+      "over": 26.0
+     },
+     {
+      "code": "SLOT_OVER_STORAGE",
+      "pool": "city-storage:上海市",
+      "day": "2026-12-16",
+      "used": 306.0,
+      "limit": 287.0,
+      "over": 19.0
+     },
+     {
+      "code": "SLOT_OVER_STORAGE",
+      "pool": "storage:SMIL天津海嘉码头",
+      "day": "2026-12-27",
+      "used": 195.0,
+      "limit": 176.0,
+      "over": 19.0
+     },
+     {
+      "code": "SLOT_OVER_STORAGE",
+      "pool": "storage:海通太仓码头",
+      "day": "2026-10-31",
+      "used": 186.0,
+      "limit": 168.0,
+      "over": 18.0
+     },
+     {
+      "code": "SLOT_OVER_STORAGE",
+      "pool": "storage:中远630堆场",
+      "day": "2026-12-12",
+      "used": 32.0,
+      "limit": 16.0,
+      "over": 16.0
+     }
+    ]
+   },
+   "checks": 44
+  },
+  "elapsed_s": 7.324
+ }
+}

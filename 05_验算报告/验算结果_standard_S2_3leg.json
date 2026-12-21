@@ -1,0 +1,77 @@
+{
+ "meta": {
+  "date": "2026-12-21",
+  "tag": "standard_S2_3leg",
+  "orders_file": "03_订单数据/OMNI订单_20261221.csv",
+  "orders": 14469,
+  "scenario": "S2",
+  "limits": {
+   "cap_k": 0.8,
+   "sto_k": 0.9,
+   "num_limits": 106,
+   "gap_city": "厦门市",
+   "rules": "运力=ceil(各候选路线JIT峰值×0.8)，库容=ceil(峰值×0.9)；每5个仓留1个走城市共享池；最小单量城市整城不配"
+  },
+  "limits_rules": "运力=ceil(各候选路线JIT峰值×0.8)，库容=ceil(峰值×0.9)；每5个仓留1个走城市共享池；最小单量城市整城不配",
+  "num_limits": 106,
+  "rails": "3leg",
+  "rails_desc": "R 公路单段 + W 铁路三运单（短驳公路 0.5 天 → 铁路干线 → 配送公路 0.5 天）",
+  "preset": "standard",
+  "solve_elapsed_s": 9.818,
+  "items_csv": null,
+  "verify_elapsed_s": 10.117
+ },
+ "report": {
+  "ok": true,
+  "checked_orders": 14469,
+  "error_count": 0,
+  "warn_count": 0,
+  "errors": {},
+  "warnings": {},
+  "summary": {
+   "orders": 14469,
+   "items": 14469,
+   "checked_orders": 14469,
+   "assigned": 14469,
+   "on_time": 14468,
+   "late": 1,
+   "unassigned": 0,
+   "late_hours_total": 21.8,
+   "holding_days_total": 20362,
+   "freight_total": "10621129.10",
+   "holding_cost_total": "101810",
+   "congestion_cost_total": "216150.0",
+   "late_penalty_total": "1002179.8800",
+   "overflow_penalty_total": "0",
+   "total_cost": "11941268.9800",
+   "assigned_by_mode": {
+    "R": 1336,
+    "W": 13133
+   },
+   "waybills": 40735,
+   "rail_orders": 13133,
+   "rail_leg_count_hist": {
+    "3": 13133
+   },
+   "rail_expect_legs": 3,
+   "usage_trace_checked_orders": 14469,
+   "gaps": 9,
+   "fallbacks": 16,
+   "resource": {
+    "checked": true,
+    "pools_configured": 106,
+    "pool_days_used": 2526,
+    "over_capacity_units": 0.0,
+    "over_storage_units": 0.0,
+    "over_pool_days": 0,
+    "over_capacity_orders": 0,
+    "over_storage_orders": 0,
+    "item_share_capacity": 0.0,
+    "item_share_storage": 0.0,
+    "worst": []
+   },
+   "checks": 44
+  },
+  "elapsed_s": 10.117
+ }
+}

@@ -26,6 +26,7 @@
 | `fallback` | 公路兜底 + 风险告警 + 每单 2 备选 | S5 |
 | `engine` | 两阶段总装：实体+策略 → 候选 → 约束 → 容量 → 兜底/备选 | S6 |
 | `scheduler` | v1.1~v1.3 排程器：软罚分理 / 城市兜底 + 缺口清单 / 库容 / 停车费 / 1-opt 改进 / 多起点 / 刚性预留 / Pareto 候选 / 放宽召回 | S8 |
+| `verify` | 求解结果独立验算：运单头尾相接 / 出发+运输 ≤ 离港 / 成本与资源复算 | S9 |
 
 后续阶段：前端展示（S7）、求解内核插件化。
 """
@@ -48,6 +49,8 @@ from .timewindow import TimeWindow, resolve_window  # noqa: F401
 from .scheduler import (ScheduleItem, SchedulePolicy, ScheduleResult,  # noqa: F401
                         ResourceBook, retain_routes, solve_schedule,
                         STATUS_LATE, STATUS_ON_TIME, STATUS_UNASSIGNED)
+from .verify import (VerifyReport, Violation, verify_schedule, waybills,  # noqa: F401
+                     write_waybills_csv, items_from_csv, segment_times)
 
 __all__ = [
     "CostBreakdown", "OBJECTIVE_MODES", "SCORE_TERMS", "PenaltyHit", "PenaltyRule", "Weights",
@@ -65,4 +68,6 @@ __all__ = [
     "ScheduleItem", "SchedulePolicy", "ScheduleResult", "ResourceBook",
     "retain_routes", "solve_schedule",
     "STATUS_ON_TIME", "STATUS_LATE", "STATUS_UNASSIGNED",
+    "VerifyReport", "Violation", "verify_schedule", "waybills",
+    "write_waybills_csv", "items_from_csv", "segment_times",
 ]
