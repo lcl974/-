@@ -32,6 +32,8 @@ LATE_DEADLINE = "LATE_DEADLINE"            # 迟到分理：到港晚于离港�
 CAPACITY_OVERFLOW = "CAPACITY_OVERFLOW"    # 超运力分理（超池上限）
 STORAGE_OVERFLOW = "STORAGE_OVERFLOW"      # 超库容分理（在库/在港超容）
 DATA_GAP = "DATA_GAP"                      # 缺运力/库容数据（已记缺口清单，不默认无限）
+SAILING_PASSED = "SAILING_PASSED"          # 已过船期：可发运时间已晚于本班船离港（时间窗倒挂）
+NEXT_SAILING = "NEXT_SAILING"              # 迟到单可改配下一班（由输入班期表判定）
 
 LABELS = {
     NO_ROUTE: "无候选路由方案",
@@ -50,6 +52,8 @@ LABELS = {
     CAPACITY_OVERFLOW: "超运力分理：池用量超过上限",
     STORAGE_OVERFLOW: "超库容分理：在库/在港台数超过库容",
     DATA_GAP: "缺运力/库容数据",
+    SAILING_PASSED: "已过船期：可发运时间晚于本班船离港",
+    NEXT_SAILING: "迟到后可改配下一班船",
 }
 
 

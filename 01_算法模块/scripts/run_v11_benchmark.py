@@ -269,7 +269,9 @@ def main():
     # 固定 v1.1 口径（贪心、只 tightness 起点）以便复现 v1.1 的选优结果
     # （v1.2 起 SchedulePolicy() 默认带改进与多起点，报表超容也改为按占用分摊口径）
     def _v11_policy():
-        return SchedulePolicy(improve_passes=0, priority_trials=("tightness",))
+        # 固定 v1.1 口径：贪心 + tightness 单起点 + 旧拥挤阶梯，无预留/放宽
+        return SchedulePolicy(improve_passes=0, priority_trials=("tightness",),
+                              congestion_ladder=(), reserve_rigid=False, widen_on_late=False)
 
     # ---- 场景 S1：无产能/库容数据（全部记缺口）----
     res_s1 = solve_schedule(pairs, _v11_policy(), {})
