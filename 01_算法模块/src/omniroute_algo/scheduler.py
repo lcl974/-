@@ -2103,7 +2103,7 @@ def solve_schedule(order_routes, policy: SchedulePolicy | None = None,
     total_widened = sum(r["widened"] for r in results)
 
     elapsed = _time.perf_counter() - t0
-    # v1.5：无线路不可分理订单按（订单源仓, 目的仓）聚合 → 缺线路清单
+    # v1.5：无线路不可分理订单按（订单源仓, 目的仓）聚合 → 缺线路清单（带订单号）
     no_route_od: dict[tuple, dict] = {}
     for it in best["items"]:
         if it.status == STATUS_UNASSIGNED and reasons.NO_ROUTE in it.reasons:
@@ -2112,11 +2112,71 @@ def solve_schedule(order_routes, policy: SchedulePolicy | None = None,
             if ent is None:
                 no_route_od[k] = {"src_wh": it.src_wh, "dest_wh": it.dest_wh,
                                   "src_city": it.src_city, "dest_city": it.dest_city,
-                                  "orders": 1}
+                                  "orders": 1, "order_codes": [it.order_code]}
             else:
                 ent["orders"] += 1
+                ent["order_codes"].append(it.order_code)
+    for ent in no_route_od.values():
+        ent["order_codes"].sort()
     no_route_od_list = sorted(no_route_od.values(),
                               key=lambda x: (-x["orders"], x["src_wh"], x["dest_wh"]))
+    # v1.5.1：公路保底核查 —— 每个（源仓, 目的仓）应有公路(R)线路；
+    # 没有任何 R 线路的 OD 单独列出：只有铁路(RAIL_ONLY) / 铁路公路都没有(NO_ROUTE) / 混合(MIXED)
+    od_all: dict[tuple, dict] = {}
+    for order, routes in order_routes or ():
+        k = (order.src_wh, order.dest_wh, order.src_city, order.dest_city)
+        ent = od_all.get(k)
+        if ent is None:
+            ent = od_all[k] = {"src_wh": order.src_wh, "dest_wh": order.dest_wh,
+                               "src_city": order.src_city, "dest_city": order.dest_city,
+                               "orders": 0, "road_orders": 0, "rail_orders": 0,
+                               "no_route_orders": 0, "order_codes": []}
+        ent["orders"] += 1
+        has_r = has_w = False
+        for r in routes or ():
+            m = (r.trans_mode or "").upper()
+            if m == "R":
+                has_r = True
+            elif m == "W":
+                has_w = True
+        if has_r:
+            ent["road_orders"] += 1
+        else:
+            ent["order_codes"].append(order.order_code)
+            if has_w:
+                ent["rail_orders"] += 1
+            else:
+                ent["no_route_orders"] += 1
+    no_road_od_list: list[dict] = []
+    for ent in od_all.values():
+        if ent["road_orders"] > 0:
+            continue
+        if ent["no_route_orders"] == ent["orders"]:
+            kind = "NO_ROUTE"
+        elif ent["rail_orders"] == ent["orders"]:
+            kind = "RAIL_ONLY"
+        else:
+            kind = "MIXED"
+        no_road_od_list.append({
+            "src_wh": ent["src_wh"], "dest_wh": ent["dest_wh"],
+            "src_city": ent["src_city"], "dest_city": ent["dest_city"],
+            "orders": ent["orders"], "rail_only_orders": ent["rail_orders"],
+            "no_route_orders": ent["no_route_orders"], "kind": kind,
+            "order_codes": sorted(ent["order_codes"]),
+        })
+    no_road_od_list.sort(key=lambda x: (-x["orders"], x["src_wh"], x["dest_wh"]))
+    road_fallback = {
+        "od_total": len(od_all),
+        "od_with_road": len(od_all) - len(no_road_od_list),
+        "od_no_road": len(no_road_od_list),
+        "od_no_road_rail_only": sum(1 for x in no_road_od_list if x["kind"] == "RAIL_ONLY"),
+        "od_no_road_no_route": sum(1 for x in no_road_od_list if x["kind"] == "NO_ROUTE"),
+        "od_no_road_mixed": sum(1 for x in no_road_od_list if x["kind"] == "MIXED"),
+        "orders_missing_road": sum(x["orders"] for x in no_road_od_list),
+        "rail_only_orders": sum(x["rail_only_orders"] for x in no_road_od_list),
+        "no_route_orders": sum(x["no_route_orders"] for x in no_road_od_list),
+        "od": no_road_od_list,
+    }
     stats = _stats(best["items"], elapsed, {
         "solver": "v1.5", "trial": trials[0] if len(trials) == 1 else "",
         "trials": trial_log, "improve_accepted": total_accepted,
@@ -2145,6 +2205,7 @@ def solve_schedule(order_routes, policy: SchedulePolicy | None = None,
                                and reasons.NO_ROUTE in it.reasons),
         "no_route_od_count": len(no_route_od_list),
         "no_route_od": no_route_od_list,
+        "road_fallback": road_fallback,
     })
     result = ScheduleResult(items=best["items"], data_gaps=best["gaps"],
                             fallbacks=best["fallbacks"],

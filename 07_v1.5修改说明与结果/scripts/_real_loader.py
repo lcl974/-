@@ -159,6 +159,10 @@ def summarize(res, wall):
         "pool_usage": st.get("pool_usage"),
         "no_route_orders": st.get("no_route_orders"),
         "no_route_od_count": st.get("no_route_od_count"),
+        "road_fallback": ({**{k: v for k, v in (st.get("road_fallback") or {}).items() if k != "od"},
+                          "od": [{k: v for k, v in x.items() if k != "order_codes"}
+                                 for x in ((st.get("road_fallback") or {}).get("od") or [])]}
+                         if st.get("road_fallback") else None),
         "no_route_od_top": (st.get("no_route_od") or [])[:20],
         "weights": st.get("weights"),
         "improve_accepted_note": st.get("improve_accepted"),

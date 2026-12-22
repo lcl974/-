@@ -237,8 +237,8 @@ class OutputClassAndShortageTest(unittest.TestCase):
         pairs = [
             (order("OK", avail=avail, smil=smil), [route("R_OK", otd=2.0, line="TPL-OK")]),
             (order("LATE", avail=avail, smil=smil), [route("R_LATE", otd=30.0, line="TPL-L")]),
-            (order("NR1", avail=avail, smil=smil), []),
-            (order("NR2", avail=avail, smil=smil), []),
+            (order("NR1", avail=avail, smil=smil, dcity="青岛", dest_wh="青岛港"), []),
+            (order("NR2", avail=avail, smil=smil, dcity="青岛", dest_wh="青岛港"), []),
             (order("NR3", avail=avail, smil=smil, dcity="宁波", dest_wh="宁波港"), []),
         ]
         limits = {"line:R_OK:TPL-OK": 100, "line:R_LATE:TPL-L": 100}
@@ -279,15 +279,66 @@ class OutputClassAndShortageTest(unittest.TestCase):
         self.assertEqual(st["no_route_orders"], 3)
         self.assertEqual(st["no_route_od_count"], 2)
         od = st["no_route_od"]
-        self.assertEqual(od[0], {"src_wh": "郑州仓", "dest_wh": "上海港", "src_city": "郑州",
-                                 "dest_city": "上海", "orders": 2})
+        self.assertEqual(od[0], {"src_wh": "郑州仓", "dest_wh": "青岛港", "src_city": "郑州",
+                                 "dest_city": "青岛", "orders": 2,
+                                 "order_codes": ["NR1", "NR2"]})
         self.assertEqual(od[1], {"src_wh": "郑州仓", "dest_wh": "宁波港", "src_city": "郑州",
-                                 "dest_city": "宁波", "orders": 1})
+                                 "dest_city": "宁波", "orders": 1,
+                                 "order_codes": ["NR3"]})
+        # 公路保底核查：有订单但没有任何公路(R)线路的 OD（青岛、宁波两条）
+        rf = st["road_fallback"]
+        self.assertEqual(rf["od_total"], 3)        # 郑州→上海港（有公路）+ 青岛 + 宁波
+        self.assertEqual(rf["od_with_road"], 1)
+        self.assertEqual(rf["od_no_road"], 2)
+        self.assertEqual(rf["od_no_road_no_route"], 2)
+        self.assertEqual(rf["od_no_road_rail_only"], 0)
+        self.assertEqual(rf["orders_missing_road"], 3)
+        self.assertEqual(rf["no_route_orders"], 3)
+        self.assertEqual({x["kind"] for x in rf["od"]}, {"NO_ROUTE"})
+        self.assertEqual(sorted(c for x in rf["od"] for c in x["order_codes"]),
+                         ["NR1", "NR2", "NR3"])
         # 占用率汇总
         pu = st["pool_usage"]
         self.assertGreater(pu["pool_days"], 0)
         self.assertEqual(pu["over_pool_days"], 0)
         self.assertTrue(all(0.0 < p["ratio"] <= 1.0 for p in pu["peak"]))
+
+    def test_road_fallback_splits_rail_only_and_no_route(self):
+        avail = datetime(2026, 12, 1, 9, 0, tzinfo=CST)
+        smil = datetime(2026, 12, 14, 10, 0, tzinfo=CST)
+        rail = route("W_ONLY", mode="W", otd=2.0, cost=50, line="TPL-WONLY",
+                     src="郑州仓", dst="宁波港", city="郑州", dcity="宁波")
+        pairs = [
+            (order("R1", avail=avail, smil=smil), [route("R_OK", otd=2.0, line="TPL-OK")]),
+            (order("W1", avail=avail, smil=smil, dcity="宁波", dest_wh="宁波港"), [rail]),
+            (order("W2", avail=avail, smil=smil, dcity="宁波", dest_wh="宁波港"), [rail]),
+            (order("N1", avail=avail, smil=smil, dcity="青岛", dest_wh="青岛港"), []),
+        ]
+        limits = {"line:R_OK:TPL-OK": 100, "line:W_ONLY:TPL-WONLY": 100}
+        res = solve_schedule(pairs, single(), limits)
+        rf = res.stats["road_fallback"]
+        self.assertEqual(rf["od_total"], 3)
+        self.assertEqual(rf["od_with_road"], 1)
+        self.assertEqual(rf["od_no_road"], 2)
+        self.assertEqual(rf["od_no_road_rail_only"], 1)
+        self.assertEqual(rf["od_no_road_no_route"], 1)
+        self.assertEqual(rf["orders_missing_road"], 3)
+        self.assertEqual(rf["rail_only_orders"], 2)
+        self.assertEqual(rf["no_route_orders"], 1)
+        kinds = {x["dest_wh"]: x for x in rf["od"]}
+        only_rail = kinds["宁波港"]
+        self.assertEqual(only_rail["kind"], "RAIL_ONLY")
+        self.assertEqual(only_rail["orders"], 2)
+        self.assertEqual(only_rail["rail_only_orders"], 2)
+        self.assertEqual(only_rail["order_codes"], ["W1", "W2"])
+        nr = kinds["青岛港"]
+        self.assertEqual(nr["kind"], "NO_ROUTE")
+        self.assertEqual(nr["order_codes"], ["N1"])
+        # 无铁路无公路的单 == NO_ROUTE 未分理单，两条口径一致
+        self.assertEqual(rf["no_route_orders"], res.stats["no_route_orders"])
+        # 仅有铁路的 OD 订单位仍在求解器里正常排进（W 线路）
+        by = {it.order_code: it for it in res.items}
+        self.assertEqual(by["W1"].category, "TRANSPORTABLE")
 
     def test_capacity_overflow_shortage_breakdown(self):
         """两单抢 1 台/日线路：不可运输=超运力；缺口明细逐日列出缺在哪天/池/缺多少，
