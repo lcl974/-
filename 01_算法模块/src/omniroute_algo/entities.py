@@ -141,6 +141,8 @@ class Order:
     dest_city: str = ""
     cost: Decimal | None = None
     brand: str = ""
+    # v1.5：集港开始时刻（到港早于它才计停车费）；订单表字段 requestentrytime
+    requestentrytime: datetime | None = None
     # 运量（台），默认 1。产能按台计，超出即 CAPACITY_INFEASIBLE。
     quantity: float = 1.0
 
@@ -162,5 +164,6 @@ class Order:
             dest_city=str(row.get("order_dest_city") or row.get("dest_city") or ""),
             cost=_parse_dec(row.get("cost")),
             brand=str(row.get("brand") or ""),
+            requestentrytime=_parse_dt(row.get("requestentrytime")),
             quantity=float(row.get("quantity") or row.get("qty") or 1.0),
         )

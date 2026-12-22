@@ -1,0 +1,145 @@
+{
+  "ok": true,
+  "checked_orders": 14469,
+  "error_count": 0,
+  "warn_count": 7,
+  "errors": {},
+  "warnings": {
+    "SLOT_OVER_STORAGE": {
+      "count": 7,
+      "label": "池日超库容（软约束，允许但需列明）",
+      "samples": [
+        {
+          "order_code": "",
+          "message": "storage:SMPV经南库@2026-08-27 用 2 超额度 0（超 2 台·日）"
+        },
+        {
+          "order_code": "",
+          "message": "storage:SMPV经南库@2026-09-18 用 1 超额度 0（超 1 台·日）"
+        },
+        {
+          "order_code": "",
+          "message": "storage:SMPV经南库@2026-09-28 用 86 超额度 0（超 86 台·日）"
+        },
+        {
+          "order_code": "",
+          "message": "storage:SMPV经南库@2026-09-29 用 5 超额度 0（超 5 台·日）"
+        },
+        {
+          "order_code": "",
+          "message": "storage:SMPV经南库@2026-09-30 用 3 超额度 0（超 3 台·日）"
+        },
+        {
+          "order_code": "",
+          "message": "storage:SMPV经南库@2026-10-21 用 35 超额度 0（超 35 台·日）"
+        },
+        {
+          "order_code": "",
+          "message": "storage:SMPV经南库@2026-08-15 用 1 超额度 0（超 1 台·日）"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "orders": 14469,
+    "items": 14469,
+    "checked_orders": 14469,
+    "assigned": 11021,
+    "on_time": 11007,
+    "late": 14,
+    "unassigned": 3448,
+    "late_hours_total": 330.49,
+    "holding_days_total": 41291,
+    "freight_total": "6499675.21",
+    "holding_cost_total": "206455",
+    "congestion_cost_total": "202050.0",
+    "late_penalty_total": "14033049.1900",
+    "overflow_penalty_total": "665000.0",
+    "total_cost": "21606229.4000",
+    "assigned_by_mode": {
+      "R": 3070,
+      "W": 7951
+    },
+    "waybills": 26923,
+    "rail_orders": 7951,
+    "rail_leg_count_hist": {
+      "3": 7951
+    },
+    "rail_expect_legs": 3,
+    "usage_trace_checked_orders": 11021,
+    "gaps": 83,
+    "fallbacks": 0,
+    "resource": {
+      "checked": true,
+      "pools_configured": 1497,
+      "pool_days_used": 2477,
+      "over_capacity_units": 0.0,
+      "over_storage_units": 133.0,
+      "over_pool_days": 7,
+      "over_capacity_orders": 0,
+      "over_storage_orders": 133,
+      "item_share_capacity": 0.0,
+      "item_share_storage": 133.0,
+      "worst": [
+        {
+          "code": "SLOT_OVER_STORAGE",
+          "pool": "storage:SMPV经南库",
+          "day": "2026-09-28",
+          "used": 86.0,
+          "limit": 0.0,
+          "over": 86.0
+        },
+        {
+          "code": "SLOT_OVER_STORAGE",
+          "pool": "storage:SMPV经南库",
+          "day": "2026-10-21",
+          "used": 35.0,
+          "limit": 0.0,
+          "over": 35.0
+        },
+        {
+          "code": "SLOT_OVER_STORAGE",
+          "pool": "storage:SMPV经南库",
+          "day": "2026-09-29",
+          "used": 5.0,
+          "limit": 0.0,
+          "over": 5.0
+        },
+        {
+          "code": "SLOT_OVER_STORAGE",
+          "pool": "storage:SMPV经南库",
+          "day": "2026-09-30",
+          "used": 3.0,
+          "limit": 0.0,
+          "over": 3.0
+        },
+        {
+          "code": "SLOT_OVER_STORAGE",
+          "pool": "storage:SMPV经南库",
+          "day": "2026-08-27",
+          "used": 2.0,
+          "limit": 0.0,
+          "over": 2.0
+        },
+        {
+          "code": "SLOT_OVER_STORAGE",
+          "pool": "storage:SMPV经南库",
+          "day": "2026-09-18",
+          "used": 1.0,
+          "limit": 0.0,
+          "over": 1.0
+        },
+        {
+          "code": "SLOT_OVER_STORAGE",
+          "pool": "storage:SMPV经南库",
+          "day": "2026-08-15",
+          "used": 1.0,
+          "limit": 0.0,
+          "over": 1.0
+        }
+      ]
+    },
+    "checks": 44
+  },
+  "elapsed_s": 53.089
+}

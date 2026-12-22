@@ -112,7 +112,7 @@ class LeanAndFastPathEquivalenceTest(unittest.TestCase):
 
     def test_fast_path_flags_in_stats(self):
         res = solve_schedule(self._pairs(3), single(), {"point:郑州仓": 5})
-        self.assertEqual(res.stats["solver"], "v1.4")
+        self.assertEqual(res.stats["solver"], "v1.5")
         self.assertTrue(res.stats["lean_options"])
         self.assertTrue(res.stats["fast_path"])
         self.assertFalse(res.stats["parallel_trials"])

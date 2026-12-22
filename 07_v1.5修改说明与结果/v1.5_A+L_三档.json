@@ -1,0 +1,950 @@
+{
+  "fast": {
+    "wall_s": 9.48,
+    "elapsed_s": 9.317,
+    "orders": 14469,
+    "on_time": 11007,
+    "late": 14,
+    "unassigned": 3448,
+    "transportable": 10874,
+    "non_transportable": 147,
+    "transportable_pct": 75.154,
+    "class_reasons": {
+      "NO_ROUTE": 3448,
+      "STO_OVER": 133,
+      "LATE": 14
+    },
+    "late_hours_total": 570.49,
+    "with_overflow_capacity": 0,
+    "with_overflow_storage": 133,
+    "over_cap_units_total": 0.0,
+    "over_storage_units_total": 133.0,
+    "slot_over": {
+      "capacity": 0.0,
+      "storage": 133.0
+    },
+    "freight_total": "6460254.71",
+    "holding_cost_total": "1174.1",
+    "congestion_cost_total": "190300.0",
+    "late_penalty_total": "1400000000.0000",
+    "overflow_penalty_total": "399000.0",
+    "rail_waste_cost_total": "25072039.18999999999999999852",
+    "total_cost": "1432122767.999999999999999997",
+    "holding_days_total": 11741,
+    "rail": {
+      "enabled": true,
+      "capacity": 290,
+      "batches": 171,
+      "orders": 8237,
+      "units": 8237.0,
+      "wagons": 171,
+      "full_batches": 0,
+      "waste_units_total": 41353.0,
+      "waste_cost_total": "25072039.19"
+    },
+    "no_route_orders": 3448,
+    "no_route_od_count": 36,
+    "no_route_od_top": [
+      {
+        "src_wh": "SMPV郑州康达三库",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "郑州市",
+        "dest_city": "连云港市",
+        "orders": 1449
+      },
+      {
+        "src_wh": "郑州保税区库",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "郑州市",
+        "dest_city": "连云港市",
+        "orders": 471
+      },
+      {
+        "src_wh": "江山二库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "上海市",
+        "dest_city": "厦门市",
+        "orders": 311
+      },
+      {
+        "src_wh": "郑州保税区库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "郑州市",
+        "dest_city": "厦门市",
+        "orders": 171
+      },
+      {
+        "src_wh": "SMPV郑州杨桥大道宇光库",
+        "dest_wh": "全品牌上海海通滚装码头-S",
+        "src_city": "郑州市",
+        "dest_city": "上海市",
+        "orders": 161
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "南京市",
+        "dest_city": "厦门市",
+        "orders": 133
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "全品牌上海海通滚装码头-S",
+        "src_city": "南京市",
+        "dest_city": "上海市",
+        "orders": 127
+      },
+      {
+        "src_wh": "SMPVSMIL滁州汊河正阳库",
+        "dest_wh": "青岛中远-黄岛装箱点",
+        "src_city": "滁州市",
+        "dest_city": "青岛市",
+        "orders": 96
+      },
+      {
+        "src_wh": "SMPVSMIL滁州汊河正阳库",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "滁州市",
+        "dest_city": "天津市",
+        "orders": 79
+      },
+      {
+        "src_wh": "南京VDC",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "南京市",
+        "dest_city": "天津市",
+        "orders": 69
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "中远630堆场",
+        "src_city": "南京市",
+        "dest_city": "上海市",
+        "orders": 64
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "烟台港滚装码头公司",
+        "src_city": "南京市",
+        "dest_city": "烟台市",
+        "orders": 63
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "南京市",
+        "dest_city": "连云港市",
+        "orders": 55
+      },
+      {
+        "src_wh": "全品牌SMIL南京申岳库",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "南京市",
+        "dest_city": "天津市",
+        "orders": 40
+      },
+      {
+        "src_wh": "SMPV连云港大港库",
+        "dest_wh": "江山库",
+        "src_city": "连云港市",
+        "dest_city": "nan",
+        "orders": 37
+      },
+      {
+        "src_wh": "郑州圃田站",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "郑州市",
+        "dest_city": "连云港市",
+        "orders": 21
+      },
+      {
+        "src_wh": "全品牌SMIL南京天瑞库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "南京市",
+        "dest_city": "厦门市",
+        "orders": 18
+      },
+      {
+        "src_wh": "宁德VDC",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "宁德市",
+        "dest_city": "天津市",
+        "orders": 13
+      },
+      {
+        "src_wh": "大桥站",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "南京市",
+        "dest_city": "厦门市",
+        "orders": 12
+      },
+      {
+        "src_wh": "SMPV郑州名威二库",
+        "dest_wh": "艺辉物流",
+        "src_city": "郑州市",
+        "dest_city": "厦门市",
+        "orders": 9
+      }
+    ],
+    "pool_usage": {
+      "pool_days": 1463,
+      "over_pool_days": 0,
+      "peak": [
+        {
+          "ratio": 0.745,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-06",
+          "qty": 298.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.72,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-06",
+          "qty": 288.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.6925,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-07",
+          "qty": 277.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.685,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-05",
+          "qty": 274.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.6575,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-07",
+          "qty": 263.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.605,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-17",
+          "qty": 242.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.57,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-11",
+          "qty": 228.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.525,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-22",
+          "qty": 210.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5225,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-10",
+          "qty": 209.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5125,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-21",
+          "qty": 205.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-15",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-10",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-09",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-08",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD016001:TPL344",
+          "day": "2026-12-25",
+          "qty": 200.0,
+          "limit": 400.0
+        }
+      ]
+    },
+    "weights": {
+      "late_order_penalty": "100000000",
+      "late_hour_penalty": "0",
+      "capacity_overflow_penalty": "5000",
+      "storage_overflow_penalty": "3000",
+      "holding_per_day": "0.1",
+      "congestion_surcharge": "50",
+      "holding_mode": "entry",
+      "date_window": "full",
+      "candidate_limit": 0
+    },
+    "improve_accepted": 0,
+    "reasons": {
+      "NO_ROUTE": 3448,
+      "STORAGE_OVERFLOW": 133,
+      "LATE_DEADLINE": 14
+    }
+  },
+  "standard": {
+    "wall_s": 19.92,
+    "elapsed_s": 19.67,
+    "orders": 14469,
+    "on_time": 11007,
+    "late": 14,
+    "unassigned": 3448,
+    "transportable": 10874,
+    "non_transportable": 147,
+    "transportable_pct": 75.154,
+    "class_reasons": {
+      "NO_ROUTE": 3448,
+      "STO_OVER": 133,
+      "LATE": 14
+    },
+    "late_hours_total": 570.49,
+    "with_overflow_capacity": 0,
+    "with_overflow_storage": 133,
+    "over_cap_units_total": 0.0,
+    "over_storage_units_total": 133.0,
+    "slot_over": {
+      "capacity": 0.0,
+      "storage": 133.0
+    },
+    "freight_total": "6460561.27",
+    "holding_cost_total": "1553.6",
+    "congestion_cost_total": "34800.0",
+    "late_penalty_total": "1400000000.0000",
+    "overflow_penalty_total": "399000.0",
+    "rail_waste_cost_total": "25614461.92999999999999999932",
+    "total_cost": "1432510376.800000000000000037",
+    "holding_days_total": 15536,
+    "rail": {
+      "enabled": true,
+      "capacity": 290,
+      "batches": 174,
+      "orders": 8235,
+      "units": 8235.0,
+      "wagons": 174,
+      "full_batches": 0,
+      "waste_units_total": 42225.0,
+      "waste_cost_total": "25614461.93"
+    },
+    "no_route_orders": 3448,
+    "no_route_od_count": 36,
+    "no_route_od_top": [
+      {
+        "src_wh": "SMPV郑州康达三库",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "郑州市",
+        "dest_city": "连云港市",
+        "orders": 1449
+      },
+      {
+        "src_wh": "郑州保税区库",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "郑州市",
+        "dest_city": "连云港市",
+        "orders": 471
+      },
+      {
+        "src_wh": "江山二库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "上海市",
+        "dest_city": "厦门市",
+        "orders": 311
+      },
+      {
+        "src_wh": "郑州保税区库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "郑州市",
+        "dest_city": "厦门市",
+        "orders": 171
+      },
+      {
+        "src_wh": "SMPV郑州杨桥大道宇光库",
+        "dest_wh": "全品牌上海海通滚装码头-S",
+        "src_city": "郑州市",
+        "dest_city": "上海市",
+        "orders": 161
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "南京市",
+        "dest_city": "厦门市",
+        "orders": 133
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "全品牌上海海通滚装码头-S",
+        "src_city": "南京市",
+        "dest_city": "上海市",
+        "orders": 127
+      },
+      {
+        "src_wh": "SMPVSMIL滁州汊河正阳库",
+        "dest_wh": "青岛中远-黄岛装箱点",
+        "src_city": "滁州市",
+        "dest_city": "青岛市",
+        "orders": 96
+      },
+      {
+        "src_wh": "SMPVSMIL滁州汊河正阳库",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "滁州市",
+        "dest_city": "天津市",
+        "orders": 79
+      },
+      {
+        "src_wh": "南京VDC",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "南京市",
+        "dest_city": "天津市",
+        "orders": 69
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "中远630堆场",
+        "src_city": "南京市",
+        "dest_city": "上海市",
+        "orders": 64
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "烟台港滚装码头公司",
+        "src_city": "南京市",
+        "dest_city": "烟台市",
+        "orders": 63
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "南京市",
+        "dest_city": "连云港市",
+        "orders": 55
+      },
+      {
+        "src_wh": "全品牌SMIL南京申岳库",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "南京市",
+        "dest_city": "天津市",
+        "orders": 40
+      },
+      {
+        "src_wh": "SMPV连云港大港库",
+        "dest_wh": "江山库",
+        "src_city": "连云港市",
+        "dest_city": "nan",
+        "orders": 37
+      },
+      {
+        "src_wh": "郑州圃田站",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "郑州市",
+        "dest_city": "连云港市",
+        "orders": 21
+      },
+      {
+        "src_wh": "全品牌SMIL南京天瑞库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "南京市",
+        "dest_city": "厦门市",
+        "orders": 18
+      },
+      {
+        "src_wh": "宁德VDC",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "宁德市",
+        "dest_city": "天津市",
+        "orders": 13
+      },
+      {
+        "src_wh": "大桥站",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "南京市",
+        "dest_city": "厦门市",
+        "orders": 12
+      },
+      {
+        "src_wh": "SMPV郑州名威二库",
+        "dest_wh": "艺辉物流",
+        "src_city": "郑州市",
+        "dest_city": "厦门市",
+        "orders": 9
+      }
+    ],
+    "pool_usage": {
+      "pool_days": 1552,
+      "over_pool_days": 0,
+      "peak": [
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-15",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-11",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-10",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-08",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD016001:TPL344",
+          "day": "2026-12-25",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-15",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-11",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-10",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-09",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-08",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-05",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:宁德市",
+          "day": "2026-12-25",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.4975,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-12",
+          "qty": 199.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.4967,
+          "pool": "city-road:郑州市",
+          "day": "2026-10-30",
+          "qty": 298.0,
+          "limit": 600.0
+        },
+        {
+          "ratio": 0.4925,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-28",
+          "qty": 197.0,
+          "limit": 400.0
+        }
+      ]
+    },
+    "weights": {
+      "late_order_penalty": "100000000",
+      "late_hour_penalty": "0",
+      "capacity_overflow_penalty": "5000",
+      "storage_overflow_penalty": "3000",
+      "holding_per_day": "0.1",
+      "congestion_surcharge": "50",
+      "holding_mode": "entry",
+      "date_window": "full",
+      "candidate_limit": 0
+    },
+    "improve_accepted": 1042,
+    "reasons": {
+      "NO_ROUTE": 3448,
+      "STORAGE_OVERFLOW": 133,
+      "LATE_DEADLINE": 14
+    }
+  },
+  "precise": {
+    "wall_s": 34.77,
+    "elapsed_s": 34.494,
+    "orders": 14469,
+    "on_time": 11007,
+    "late": 14,
+    "unassigned": 3448,
+    "transportable": 10874,
+    "non_transportable": 147,
+    "transportable_pct": 75.154,
+    "class_reasons": {
+      "NO_ROUTE": 3448,
+      "STO_OVER": 133,
+      "LATE": 14
+    },
+    "late_hours_total": 570.49,
+    "with_overflow_capacity": 0,
+    "with_overflow_storage": 133,
+    "over_cap_units_total": 0.0,
+    "over_storage_units_total": 133.0,
+    "slot_over": {
+      "capacity": 0.0,
+      "storage": 133.0
+    },
+    "freight_total": "6460561.27",
+    "holding_cost_total": "1564.3",
+    "congestion_cost_total": "16450.0",
+    "late_penalty_total": "1400000000.0000",
+    "overflow_penalty_total": "399000.0",
+    "rail_waste_cost_total": "25452012.62999999999999999923",
+    "total_cost": "1432329588.200000000000000034",
+    "holding_days_total": 15643,
+    "rail": {
+      "enabled": true,
+      "capacity": 290,
+      "batches": 173,
+      "orders": 8235,
+      "units": 8235.0,
+      "wagons": 173,
+      "full_batches": 0,
+      "waste_units_total": 41935.0,
+      "waste_cost_total": "25452012.63"
+    },
+    "no_route_orders": 3448,
+    "no_route_od_count": 36,
+    "no_route_od_top": [
+      {
+        "src_wh": "SMPV郑州康达三库",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "郑州市",
+        "dest_city": "连云港市",
+        "orders": 1449
+      },
+      {
+        "src_wh": "郑州保税区库",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "郑州市",
+        "dest_city": "连云港市",
+        "orders": 471
+      },
+      {
+        "src_wh": "江山二库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "上海市",
+        "dest_city": "厦门市",
+        "orders": 311
+      },
+      {
+        "src_wh": "郑州保税区库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "郑州市",
+        "dest_city": "厦门市",
+        "orders": 171
+      },
+      {
+        "src_wh": "SMPV郑州杨桥大道宇光库",
+        "dest_wh": "全品牌上海海通滚装码头-S",
+        "src_city": "郑州市",
+        "dest_city": "上海市",
+        "orders": 161
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "南京市",
+        "dest_city": "厦门市",
+        "orders": 133
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "全品牌上海海通滚装码头-S",
+        "src_city": "南京市",
+        "dest_city": "上海市",
+        "orders": 127
+      },
+      {
+        "src_wh": "SMPVSMIL滁州汊河正阳库",
+        "dest_wh": "青岛中远-黄岛装箱点",
+        "src_city": "滁州市",
+        "dest_city": "青岛市",
+        "orders": 96
+      },
+      {
+        "src_wh": "SMPVSMIL滁州汊河正阳库",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "滁州市",
+        "dest_city": "天津市",
+        "orders": 79
+      },
+      {
+        "src_wh": "南京VDC",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "南京市",
+        "dest_city": "天津市",
+        "orders": 69
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "中远630堆场",
+        "src_city": "南京市",
+        "dest_city": "上海市",
+        "orders": 64
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "烟台港滚装码头公司",
+        "src_city": "南京市",
+        "dest_city": "烟台市",
+        "orders": 63
+      },
+      {
+        "src_wh": "SMPV南京葛塘库",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "南京市",
+        "dest_city": "连云港市",
+        "orders": 55
+      },
+      {
+        "src_wh": "全品牌SMIL南京申岳库",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "南京市",
+        "dest_city": "天津市",
+        "orders": 40
+      },
+      {
+        "src_wh": "SMPV连云港大港库",
+        "dest_wh": "江山库",
+        "src_city": "连云港市",
+        "dest_city": "nan",
+        "orders": 37
+      },
+      {
+        "src_wh": "郑州圃田站",
+        "dest_wh": "连云港东方港务分公司（东泰码头）",
+        "src_city": "郑州市",
+        "dest_city": "连云港市",
+        "orders": 21
+      },
+      {
+        "src_wh": "全品牌SMIL南京天瑞库",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "南京市",
+        "dest_city": "厦门市",
+        "orders": 18
+      },
+      {
+        "src_wh": "宁德VDC",
+        "dest_wh": "SMIL天津海嘉码头",
+        "src_city": "宁德市",
+        "dest_city": "天津市",
+        "orders": 13
+      },
+      {
+        "src_wh": "大桥站",
+        "dest_wh": "厦门现代码头有限公司",
+        "src_city": "南京市",
+        "dest_city": "厦门市",
+        "orders": 12
+      },
+      {
+        "src_wh": "SMPV郑州名威二库",
+        "dest_wh": "艺辉物流",
+        "src_city": "郑州市",
+        "dest_city": "厦门市",
+        "orders": 9
+      }
+    ],
+    "pool_usage": {
+      "pool_days": 1552,
+      "over_pool_days": 0,
+      "peak": [
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-15",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-11",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-10",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD054001:TPL246",
+          "day": "2026-12-08",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "line:RCD016001:TPL344",
+          "day": "2026-12-25",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-15",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-11",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-10",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-09",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-12-08",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-05",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.5,
+          "pool": "city-road:宁德市",
+          "day": "2026-12-25",
+          "qty": 200.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.4975,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-12",
+          "qty": 199.0,
+          "limit": 400.0
+        },
+        {
+          "ratio": 0.4967,
+          "pool": "city-road:郑州市",
+          "day": "2026-10-30",
+          "qty": 298.0,
+          "limit": 600.0
+        },
+        {
+          "ratio": 0.4925,
+          "pool": "city-road:连云港市",
+          "day": "2026-11-28",
+          "qty": 197.0,
+          "limit": 400.0
+        }
+      ]
+    },
+    "weights": {
+      "late_order_penalty": "100000000",
+      "late_hour_penalty": "0",
+      "capacity_overflow_penalty": "5000",
+      "storage_overflow_penalty": "3000",
+      "holding_per_day": "0.1",
+      "congestion_surcharge": "50",
+      "holding_mode": "entry",
+      "date_window": "full",
+      "candidate_limit": 0
+    },
+    "improve_accepted": 2012,
+    "reasons": {
+      "NO_ROUTE": 3448,
+      "STORAGE_OVERFLOW": 133,
+      "LATE_DEADLINE": 14
+    }
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "wall_s": 65.59,
+  "elapsed_s": 65.04,
+  "orders": 98330,
+  "on_time": 70742,
+  "late": 1569,
+  "unassigned": 26019,
+  "late_hours_total": 44339.07,
+  "slot_over": {
+    "capacity": 9975.0,
+    "storage": 648.0
+  },
+  "with_overflow_capacity": 37088,
+  "with_overflow_storage": 421,
+  "holding_days_total": 240249,
+  "freight_total": "59543225.90",
+  "holding_cost_total": "1201245",
+  "congestion_cost_total": "12043950.0",
+  "late_penalty_total": "1573433907.5300",
+  "overflow_penalty_total": "53113437.0000",
+  "reasons": {
+    "CAPACITY_OVERFLOW": 37088,
+    "NO_ROUTE": 26019,
+    "LATE_DEADLINE": 1429,
+    "STORAGE_OVERFLOW": 421,
+    "SAILING_PASSED": 140
+  },
+  "improve_accepted": 0,
+  "improve_accepted_note": 0,
+  "trials": [
+    {
+      "mode": "tightness",
+      "objective": [
+        26019,
+        1569,
+        44339.0737,
+        10623.0,
+        72788420.9
+      ],
+      "slot_over": {
+        "capacity": 9975.0,
+        "storage": 648.0
+      },
+      "elapsed_s": 49.292,
+      "improve_accepted": 0,
+      "widen_fixed": 0,
+      "reserve_slots": 498670
+    }
+  ],
+  "num_gaps": 115,
+  "num_fallbacks": 0,
+  "gap_top": [
+    [
+      "capacity",
+      "point:郑州圃田站",
+      104868
+    ],
+    [
+      "capacity",
+      "point:大桥站",
+      90904
+    ],
+    [
+      "capacity",
+      "point:全品牌占杨站",
+      85496
+    ],
+    [
+      "capacity",
+      "point:前场站",
+      82018
+    ],
+    [
+      "capacity",
+      "point:连云港东方港务分公司（东泰码头）",
+      72375
+    ],
+    [
+      "capacity",
+      "point:墟沟北站",
+      71342
+    ],
+    [
+      "storage",
+      "storage:连云港东方港务分公司（东泰码头）",
+      53385
+    ],
+    [
+      "capacity",
+      "point:厦门现代码头有限公司",
+      49088
+    ],
+    [
+      "capacity",
+      "point:安亭站",
+      47230
+    ],
+    [
+      "capacity",
+      "city-road:上海市",
+      43513
+    ],
+    [
+      "capacity",
+      "point:全品牌SMPVSMIL占杨库",
+      43291
+    ],
+    [
+      "capacity",
+      "city-road:厦门市",
+      41009
+    ],
+    [
+      "capacity",
+      "point:芦潮港站",
+      37348
+    ],
+    [
+      "capacity",
+      "point:烟台港站",
+      37108
+    ],
+    [
+      "capacity",
+      "point:全品牌上海海通滚装码头-S",
+      36750
+    ]
+  ],
+  "worst_pool_top": [
+    [
+      "ResourceCapacity(key='city-road:郑州市', scope='CITY_ROAD', limit=600.0, unit='R', source='', start_date='', end_date='', priority=0.0)",
+      39476
+    ],
+    [
+      "ResourceCapacity(key='city-road:南京市', scope='CITY_ROAD', limit=400.0, unit='R', source='', start_date='', end_date='', priority=0.0)",
+      6740
+    ],
+    [
+      "ResourceCapacity(key='city-road:滁州市', scope='CITY_ROAD', limit=400.0, unit='R', source='', start_date='', end_date='', priority=0.0)",
+      2058
+    ],
+    [
+      "ResourceCapacity(key='city-road:连云港市', scope='CITY_ROAD', limit=400.0, unit='R', source='', start_date='', end_date='', priority=0.0)",
+      220
+    ],
+    [
+      "ResourceCapacity(key='storage:SMPV经南库', scope='STORAGE', limit=0.0, unit='R', source='', start_date='', end_date='', priority=0.0)",
+      105
+    ]
+  ],
+  "matched_orders": 72311,
+  "matched_status": {
+    "on_time": 0,
+    "late": 0,
+    "unassigned": 0
+  }
+}

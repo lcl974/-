@@ -1,0 +1,127 @@
+{
+  "wall_s": 9.46,
+  "elapsed_s": 9.371,
+  "orders": 14469,
+  "on_time": 11007,
+  "late": 14,
+  "unassigned": 3448,
+  "late_hours_total": 330.49,
+  "slot_over": {
+    "capacity": 0.0,
+    "storage": 263.0
+  },
+  "with_overflow_capacity": 0,
+  "with_overflow_storage": 133,
+  "holding_days_total": 43968,
+  "freight_total": "6486023.26",
+  "holding_cost_total": "219840",
+  "congestion_cost_total": "259750.0",
+  "late_penalty_total": "14033049.1900",
+  "overflow_penalty_total": "1315000.0",
+  "reasons": {
+    "NO_ROUTE": 3448,
+    "STORAGE_OVERFLOW": 133,
+    "LATE_DEADLINE": 14
+  },
+  "improve_accepted": 0,
+  "improve_accepted_note": 0,
+  "trials": [
+    {
+      "mode": "tightness",
+      "objective": [
+        3448,
+        14,
+        330.4919,
+        263.0,
+        6965613.26
+      ],
+      "slot_over": {
+        "capacity": 0.0,
+        "storage": 263.0
+      },
+      "elapsed_s": 6.75,
+      "improve_accepted": 0,
+      "widen_fixed": 0,
+      "reserve_slots": 80117
+    }
+  ],
+  "num_gaps": 83,
+  "num_fallbacks": 0,
+  "gap_top": [
+    [
+      "capacity",
+      "point:连云港东方港务分公司（东泰码头）",
+      31459
+    ],
+    [
+      "capacity",
+      "point:墟沟北站",
+      27254
+    ],
+    [
+      "storage",
+      "storage:连云港东方港务分公司（东泰码头）",
+      18515
+    ],
+    [
+      "capacity",
+      "point:郑州圃田站",
+      15750
+    ],
+    [
+      "capacity",
+      "point:全品牌占杨站",
+      14750
+    ],
+    [
+      "capacity",
+      "point:SMPV连云港大港库",
+      13501
+    ],
+    [
+      "capacity",
+      "point:大桥站",
+      8294
+    ],
+    [
+      "capacity",
+      "point:全品牌SMPVSMIL占杨库",
+      6496
+    ],
+    [
+      "capacity",
+      "point:全品牌上海海通滚装码头-S",
+      5795
+    ],
+    [
+      "capacity",
+      "point:前场站",
+      4268
+    ],
+    [
+      "capacity",
+      "point:宁德VDC",
+      3721
+    ],
+    [
+      "capacity",
+      "city-road:上海市",
+      3677
+    ],
+    [
+      "storage",
+      "storage:全品牌上海海通滚装码头-S",
+      3242
+    ],
+    [
+      "capacity",
+      "point:安亭站",
+      3070
+    ],
+    [
+      "capacity",
+      "point:SMPV郑州VDC郑州陇海库",
+      3039
+    ]
+  ]
+}

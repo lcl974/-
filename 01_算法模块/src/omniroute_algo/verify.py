@@ -32,6 +32,7 @@
 from __future__ import annotations
 
 import csv
+import math
 import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -105,7 +106,9 @@ CHECK_LABELS = {
     "OVERFLOW_PENALTY_MISMATCH": "超容罚金算错",
     "CONGESTION_COST_NEGATIVE": "拥挤加价为负",
     "CONGESTION_COST_ODD": "拥挤加价不是档位 × 加价基数",
-    "TOTAL_COST_MISMATCH": "总成本 ≠ 运费+停车+拥挤+迟到罚+超容罚",
+    "TOTAL_COST_MISMATCH": "总成本 ≠ 运费+停车+拥挤+迟到罚+超容罚+车皮废位",
+    "RAIL_WASTE_MISMATCH": "车皮废位分摊算错（车皮固定价=290×单台价，按 TPL·发运日累计）",
+    "RAIL_BATCH_MISMATCH": "车皮批号/车皮数与 TPL·发运日累计不符",
     "USAGE_TRACE_MISMATCH": "逐单占用明细与独立复算不一致",
     # 资源 / 汇总
     "SLOT_OVER_CAPACITY": "池日超运力（软约束，允许但需列明）",
@@ -333,6 +336,9 @@ def items_from_csv(path: str | Path) -> list[ScheduleItem]:
                 overflow_storage=float(row.get("overflow_storage") or 0.0),
                 overflow_penalty=Decimal(row.get("overflow_penalty") or "0"),
                 total_cost=Decimal(row.get("total_cost") or "0"),
+                rail_batch=(row.get("rail_batch") or ""),
+                rail_wagons=int(float(row.get("rail_wagons") or 0)),
+                rail_waste_cost=Decimal(row.get("rail_waste_cost") or "0"),
                 reasons=tuple(reasons),
                 detail=row.get("detail") or "",
             ))
@@ -774,13 +780,18 @@ def verify_schedule(result, order_routes, *, limits: Mapping | None = None, book
         if abs(it.freight - exp_freight) > TOL_MONEY:
             rep.add(ERROR, "FREIGHT_MISMATCH", code,
                     f"运费 {it.freight} ≠ 路线成本 {exp_freight}")
-        if end is not None and deadline is not None and end < deadline:
-            exp_hold_days = max(0, (deadline.date() - end.date()).days)
+        # v1.5：到港早于「集港开始时刻 requestentrytime」才计停车费（holding_mode="sailing" 退回旧口径）
+        hold_ref = deadline
+        if getattr(policy, "holding_mode", "entry") == "entry":
+            if getattr(o, "requestentrytime", None) is not None:
+                hold_ref = o.requestentrytime
+        if end is not None and hold_ref is not None and end < hold_ref:
+            exp_hold_days = max(0, (hold_ref.date() - end.date()).days)
         else:
             exp_hold_days = 0
         if it.holding_days != exp_hold_days:
             rep.add(ERROR, "HOLDING_DAYS_MISMATCH", code,
-                    f"待装天数 {it.holding_days}，应按 离港日-到达日 为 {exp_hold_days}")
+                    f"待装天数 {it.holding_days}，应按 到港早于集港（或离港）的天数为 {exp_hold_days}")
         exp_hold_cost = policy.holding_per_day * Decimal(exp_hold_days)
         if abs(it.holding_cost - exp_hold_cost) > TOL_MONEY:
             rep.add(ERROR, "HOLDING_COST_MISMATCH", code,
@@ -813,7 +824,7 @@ def verify_schedule(result, order_routes, *, limits: Mapping | None = None, book
                 rep.add(WARN, "CONGESTION_COST_ODD", code,
                         f"拥挤加价 {it.congestion_cost} 不是 {base}×档位(0~4)")
         exp_total = (it.freight + it.holding_cost + it.congestion_cost
-                     + it.late_penalty + it.overflow_penalty)
+                     + it.late_penalty + it.overflow_penalty + it.rail_waste_cost)
         if abs(it.total_cost - exp_total) > TOL_MONEY:
             rep.add(ERROR, "TOTAL_COST_MISMATCH", code,
                     f"总成本 {it.total_cost} ≠ 各项之和 {exp_total}")
@@ -860,6 +871,41 @@ def verify_schedule(result, order_routes, *, limits: Mapping | None = None, book
         sum_hold_days += it.holding_days
         sum_cap_share += it.overflow_capacity
         sum_sto_share += it.overflow_storage
+
+    # ---- 铁路车皮计价 独立复算（v1.5）：车皮数=ceil(台数/290)、废位成本分摊 ----
+    if getattr(policy, "rail_wagon_pricing", False):
+        Q = int(policy.rail_wagon_capacity or 290)
+        rb: dict[tuple, list] = {}
+        for it in items:
+            if it.status not in (STATUS_ON_TIME, STATUS_LATE):
+                continue
+            if it.route is None or it.dispatch is None:
+                continue
+            for seg, (a, _b) in zip(it.route.segments, it.route.offsets()):
+                if (seg.trans_mode or "").upper() == "W" and seg.line_code:
+                    rd = _ord(it.dispatch + timedelta(days=float(a)))
+                    ent = rb.get((seg.line_code, rd))
+                    if ent is None:
+                        rb[(seg.line_code, rd)] = [float(it.quantity or 1.0), seg.cost, [it]]
+                    else:
+                        ent[0] += float(it.quantity or 1.0)
+                        ent[2].append(it)
+        for (tpl, rd), (n, c, its) in rb.items():
+            wagons = max(1, int(math.ceil(n / Q - 1e-9)))
+            waste = c * Q * wagons - c * Decimal(str(round(n, 6)))
+            if waste < ZERO:
+                waste = ZERO
+            label = f"{tpl}|{date.fromordinal(rd).isoformat()}"
+            for it in its:
+                if it.rail_batch != label or it.rail_wagons != wagons:
+                    rep.add(ERROR, "RAIL_BATCH_MISMATCH", it.order_code,
+                            f"车皮批 {it.rail_batch}×{it.rail_wagons} 应为 {label}×{wagons}")
+                    break
+                share = waste * Decimal(str(it.quantity or 1.0)) / Decimal(str(round(n, 6)))
+                if abs(it.rail_waste_cost - share) > TOL_MONEY:
+                    rep.add(ERROR, "RAIL_WASTE_MISMATCH", it.order_code,
+                            f"车皮废位分摊 {it.rail_waste_cost} 应为 {share}")
+                    break
 
     # ---- 资源独立复算 ----
     pools = _pool_map(limits, book) if check_resources else None

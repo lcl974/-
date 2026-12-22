@@ -1,0 +1,198 @@
+{
+  "R": {
+    "orders": 2784,
+    "freight": "1136993.90",
+    "rail_waste": "0",
+    "transferable": 2784
+  },
+  "W": {
+    "orders": 8237,
+    "freight": "5323260.81",
+    "rail_waste": "25072039.18999999999999999852",
+    "transferable": 8090
+  },
+  "none": {
+    "orders": 3448,
+    "freight": "0",
+    "rail_waste": "0",
+    "transferable": 0
+  },
+  "rail_batches": {
+    "n": 171,
+    "min": 1.0,
+    "median": 19.0,
+    "p90": 155.0,
+    "max": 243.0,
+    "full_ge290": 0
+  },
+  "late": [
+    {
+      "code": "MA261112001",
+      "mode": "W",
+      "rcd": "RCD038009",
+      "late_h": 49.4,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MA2611254UQ",
+      "mode": "W",
+      "rcd": "RCD038013",
+      "late_h": 30.04,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MA261125502",
+      "mode": "W",
+      "rcd": "RCD038013",
+      "late_h": 30.03,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MA2611255TO",
+      "mode": "W",
+      "rcd": "RCD038013",
+      "late_h": 30.55,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MA2611257KC",
+      "mode": "W",
+      "rcd": "RCD038013",
+      "late_h": 44.46,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MA26112582T",
+      "mode": "W",
+      "rcd": "RCD038013",
+      "late_h": 45.07,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MF2610272MH",
+      "mode": "W",
+      "rcd": "RCD046027",
+      "late_h": 29.78,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MF2610280TC",
+      "mode": "W",
+      "rcd": "RCD065001",
+      "late_h": 3.81,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MF2610280UG",
+      "mode": "W",
+      "rcd": "RCD065001",
+      "late_h": 3.82,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MF2610280UJ",
+      "mode": "W",
+      "rcd": "RCD065001",
+      "late_h": 3.83,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MF26102816E",
+      "mode": "W",
+      "rcd": "RCD065001",
+      "late_h": 4.07,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MF26102816J",
+      "mode": "W",
+      "rcd": "RCD065001",
+      "late_h": 4.04,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MF2611092VC",
+      "mode": "W",
+      "rcd": "RCD046024",
+      "late_h": 189.8,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    },
+    {
+      "code": "MF261209158",
+      "mode": "W",
+      "rcd": "RCD076001",
+      "late_h": 101.8,
+      "over_cap": 0.0,
+      "over_sto": 0.0
+    }
+  ],
+  "non_transportable_mix": {
+    "('STO_OVER',)": 133,
+    "('LATE',)": 14
+  },
+  "util_top": [
+    [
+      0.0034,
+      "MF26121040Q",
+      "RCD011003"
+    ],
+    [
+      0.0034,
+      "MF26121040P",
+      "RCD011003"
+    ],
+    [
+      0.0034,
+      "MF26121040O",
+      "RCD011005"
+    ],
+    [
+      0.0034,
+      "MF26121040N",
+      "RCD011003"
+    ],
+    [
+      0.0034,
+      "MF26121040M",
+      "RCD011003"
+    ],
+    [
+      0.0034,
+      "MF26121040L",
+      "RCD011003"
+    ],
+    [
+      0.0034,
+      "MF26121040K",
+      "RCD011003"
+    ],
+    [
+      0.0034,
+      "MF26121040J",
+      "RCD011003"
+    ],
+    [
+      0.0034,
+      "MF26121040I",
+      "RCD011003"
+    ],
+    [
+      0.0034,
+      "MF26121040H",
+      "RCD011003"
+    ]
+  ]
+}

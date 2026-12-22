@@ -1,0 +1,54 @@
+{
+  "scope": "al",
+  "version": "v1.0-original",
+  "orders": 14469,
+  "with_routes": 11021,
+  "wall_s": 3.21,
+  "load_s": 8.9,
+  "assigned": 11009,
+  "normal": 11007,
+  "fallback": 2,
+  "unassigned": 3460,
+  "late": 2,
+  "late_hours_total": 75.6,
+  "fallback_late": 2,
+  "late_by_reason": {
+    "DEADLINE_INFEASIBLE": 2
+  },
+  "reasons": {
+    "NO_ROUTE": 3448,
+    "DEADLINE_INFEASIBLE": 14
+  },
+  "warnings": {
+    "RISK_DEADLINE": 2
+  },
+  "modes": {
+    "R": 2783,
+    "W": 8226
+  },
+  "shift_days": {
+    "mean": 0.26,
+    "shifted_orders": 2141,
+    "max_clipped": 3,
+    "hist_capped30": {
+      "0": 8868,
+      "1": 1555,
+      "2": 400,
+      "3": 186
+    }
+  },
+  "cost_total": "6449605.97",
+  "overflow_slots_by_kind": {},
+  "overflow_qty_by_kind": {},
+  "overflow_top_keys": [],
+  "caps": {
+    "city_road": {
+      "南京市": 400.0,
+      "郑州市": 600.0,
+      "连云港市": 400.0,
+      "滁州市": 400.0,
+      "宁德市": 400.0
+    },
+    "line_pools": 1464
+  }
+}

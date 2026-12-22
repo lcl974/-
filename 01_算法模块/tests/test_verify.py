@@ -353,7 +353,7 @@ class CsvRoundTripTest(unittest.TestCase):
         cols = ["order_code", "status", "rcd", "trans_mode", "dispatch", "arrival", "deadline",
                 "shifted_days", "late_hours", "holding_days", "freight", "holding_cost",
                 "congestion_cost", "late_penalty", "overflow_capacity", "overflow_storage",
-                "overflow_penalty", "total_cost", "reasons", "detail"]
+                "overflow_penalty", "rail_waste_cost", "total_cost", "reasons", "detail"]
         it = res.items[0]
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "items.csv"
@@ -372,6 +372,7 @@ class CsvRoundTripTest(unittest.TestCase):
                     "overflow_capacity": round(it.overflow_capacity, 2),
                     "overflow_storage": round(it.overflow_storage, 2),
                     "overflow_penalty": str(it.overflow_penalty),
+                    "rail_waste_cost": str(it.rail_waste_cost),
                     "total_cost": str(it.total_cost), "reasons": "|".join(it.reasons),
                     "detail": it.detail,
                 })
