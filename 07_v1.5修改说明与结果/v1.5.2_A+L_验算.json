@@ -1,0 +1,18 @@
+{
+  "fast": {
+    "wall_s": 56.07,
+    "elapsed_s": 9.902,
+    "verify_ok": true,
+    "error_count": 0,
+    "warn_count": 7,
+    "verify_elapsed_s": 45.89
+  },
+  "standard": {
+    "wall_s": 64.22,
+    "elapsed_s": 19.478,
+    "verify_ok": true,
+    "error_count": 0,
+    "warn_count": 7,
+    "verify_elapsed_s": 44.51
+  }
+}

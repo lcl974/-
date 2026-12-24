@@ -54,7 +54,7 @@ class PolicyAndWeightsTest(unittest.TestCase):
         self.assertEqual(p.holding_per_day, D("0.1"))
         self.assertEqual(p.holding_mode, "entry")
         self.assertEqual(p.date_window, "full")
-        self.assertTrue(p.rail_wagon_pricing)
+        self.assertFalse(p.rail_wagon_pricing)              # v1.5.2：车皮计价默认关（回到 v1.4 原口径）
         self.assertEqual(p.rail_wagon_capacity, 290)
         self.assertEqual(p.congestion_surcharge, D("50"))
 
@@ -421,7 +421,7 @@ class RailWagonPricingTest(unittest.TestCase):
     def test_290_units_one_full_wagon_no_waste(self):
         d0 = datetime(2026, 12, 1, 9, 0, tzinfo=CST)
         items = [self._witem(f"O{i:03d}", d0) for i in range(290)]
-        out, info = _settle_rail(items, SchedulePolicy())
+        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_pricing=True))
         self.assertEqual(info["batches"], 1)
         self.assertEqual(info["wagons"], 1)
         self.assertEqual(info["full_batches"], 1)
@@ -434,7 +434,7 @@ class RailWagonPricingTest(unittest.TestCase):
     def test_291_units_two_wagons_waste_allocated(self):
         d0 = datetime(2026, 12, 1, 9, 0, tzinfo=CST)
         items = [self._witem(f"O{i:03d}", d0) for i in range(291)]
-        out, info = _settle_rail(items, SchedulePolicy())
+        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_pricing=True))
         self.assertEqual(info["wagons"], 2)
         self.assertEqual(info["batches"], 1)
         self.assertEqual(info["full_batches"], 0)
@@ -455,7 +455,7 @@ class RailWagonPricingTest(unittest.TestCase):
               + [self._witem("B0", d1)] \
               + [self._witem("C0", d0, route_obj=route("W2", "W", otd=3.0, cost="12",
                                                        line="TPL-W2"))]
-        out, info = _settle_rail(items, SchedulePolicy())
+        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_pricing=True))
         self.assertEqual(info["batches"], 3)                 # (TPL-W1,12-01) (TPL-W1,12-02) (TPL-W2,12-01)
         self.assertEqual(info["wagons"], 3)
         self.assertEqual(info["full_batches"], 0)
@@ -488,7 +488,7 @@ class RailWagonPricingTest(unittest.TestCase):
         r = route("RW", "W", segs=segs)
         items = [ScheduleItem(order_code=f"O{i}", status="ON_TIME", route=r, dispatch=d0,
                               quantity=1.0, freight=D("19"), total_cost=D("19")) for i in range(2)]
-        out, info = _settle_rail(items, SchedulePolicy())
+        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_pricing=True))
         self.assertEqual(info["batches"], 1)
         self.assertTrue(all(it.rail_batch == "TPL-W1|2026-12-02" for it in out))
         # 2 台一批：1 车皮 ×290×10 − 20 = 2880，每单 1440
@@ -498,7 +498,7 @@ class RailWagonPricingTest(unittest.TestCase):
     def test_rail_capacity_policy_and_disable_switch(self):
         d0 = datetime(2026, 12, 1, 9, 0, tzinfo=CST)
         items = [self._witem(f"O{i}", d0) for i in range(5)]
-        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_capacity=2))
+        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_capacity=2, rail_wagon_pricing=True))
         self.assertEqual(info["wagons"], 3)                   # ceil(5/2)
         self.assertEqual(info["waste_cost_total"], "10")      # 3×2×10 − 50
         out2, info2 = _settle_rail(items, SchedulePolicy(rail_wagon_pricing=False))
@@ -511,7 +511,7 @@ class RailWagonPricingTest(unittest.TestCase):
         smil = datetime(2026, 12, 20, 10, 0, tzinfo=CST)
         r = route("W1", "W", otd=3.0, cost=10, line="TPL-W1")
         pairs = [(order(f"O{i}", avail=avail, smil=smil), [r]) for i in range(5)]
-        pol = single(rail_wagon_capacity=2)
+        pol = single(rail_wagon_capacity=2, rail_wagon_pricing=True)
         res = solve_schedule(pairs, pol, {"line:W1:TPL-W1": 100}, verify=True)
         st = res.stats
         self.assertEqual(st["rail"]["batches"], 1)
@@ -536,6 +536,13 @@ class RailWagonPricingTest(unittest.TestCase):
         self.assertEqual(res_off.stats["rail"]["wagons"] if res_off.stats["rail"] else 0, 0)
         self.assertEqual(D(res_off.stats["rail_waste_cost_total"]), D("0"))
         self.assertTrue(res_off.verify_ok)
+        # v1.5.2 默认口径：车皮计价关 → 无废位、铁路按线性单台价
+        res_def = solve_schedule(pairs, single(), {"line:W1:TPL-W1": 100}, verify=True)
+        self.assertFalse(res_def.stats["rail"]["enabled"])
+        self.assertEqual(D(res_def.stats["rail_waste_cost_total"]), D("0"))
+        self.assertTrue(all(it.rail_batch == "" and it.rail_waste_cost == D("0")
+                            for it in res_def.items))
+        self.assertTrue(res_def.verify_ok)
 
 
 if __name__ == "__main__":

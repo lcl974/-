@@ -1,4 +1,19 @@
-"""v1.4 排程器：软罚全量分理 + 刚性预留 + 紧张度排序 + 城市兜底 + 库容 + 停车费 + 1-opt 改进（v1.4 提速）。
+"""v1.5.2 排程器：软罚全量分理 + 刚性预留 + 紧张度排序 + 城市兜底 + 库容 + 停车费 + 1-opt 改进 + 全区间按需候选 + 集港停车。
+
+v1.5.2（2026-12-22）相对 v1.5：**铁路成本回到 v1.4 原口径（无车皮计价/无废位）**，
+其余 v1.5 相对 v1.4 的改动原样保留（单目标成本、三类输出与缺口明细、无线路 OD、
+全区间按需候选、集港停车、验算同步）；相对 v1.4 的全部改动见
+`07_v1.5修改说明与结果/v1.5.2修改说明与真数据对比_20261222.md`。
+- `rail_wagon_pricing` 默认 `False` → `_settle_rail` 直接返回（`stats.rail.enabled=False`、
+  `rail_batch / rail_wagons / rail_waste_cost` 全 0，`total_cost` 不含废位）；
+- 选路阶段始终按线性单台价（`route.cost`），v1.5.1 的选路车皮边际不计入（未启用）。
+
+v1.5（2026-12-22，评审第三轮）：单目标成本 = 运费 + 停车 + 拥挤 + 迟到罚(1e8/单) +
+超运力(5000/台·日) + 超库容(3000/台·日)；三类输出 `category`/`class_reasons`/`shortages`；
+无线路 OD 聚合 `no_route_od`；候选全量紧凑存 + `date_window="full"` 区间不预展、从 JIT 往前
+按需展开（lean 干净跳过 + 理论下界剪枝）；`holding_mode="entry"` 集港停车（到港早于
+`requestentrytime` 才计）；铁路车皮计价（结算层：按 TPL×铁路段发运日累计、`wagons=ceil(n/290)`、
+废位按台数分摊 `rail_waste_cost`，评估仍线性，**v1.5.2 已关**）；验算同步。
 
 v1.4（2026-12-21，纯提速原型，**逐单结果与 v1.3 完全一致**）：
 - `lean_options`：贪心/1-opt 每条路线先只评「JIT 主方案」（最晚按时发运日；赶不上则最早日）；
@@ -185,7 +200,8 @@ class SchedulePolicy:
     sample_window_days: int = 7         # 仅 date_window="sample" 时用
     date_window: str = "full"           # v1.5："full"=可发运日 [0, n_max] 全区间（按需展开，不预展）；"sample"=旧稀疏
     # v1.5：铁路车皮计价（结算层：每车皮固定价=290×单台价、满载 290、按 TPL×铁路发运日累计）
-    rail_wagon_pricing: bool = True
+    # v1.5.2：默认关闭 → 铁路成本回到 v1.4 原口径（无车皮计价/无废位，`_settle_rail` 直接返回）
+    rail_wagon_pricing: bool = False
     rail_wagon_capacity: int = 290
     priority_mode: str = "tightness"    # tightness | slack | deadline | code | urgency | input
     priority_trials: tuple[str, ...] = ("tightness", "code")  # 多起点取全局最优；空=只用 priority_mode
