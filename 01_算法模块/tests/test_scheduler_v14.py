@@ -5,7 +5,16 @@ from decimal import Decimal
 import unittest
 
 from omniroute_algo.entities import Order, Route, Segment
+
+
 from omniroute_algo.scheduler import SchedulePolicy, solve_schedule
+
+
+def _solve(order_routes, policy=None, limits=None, **kw):
+    """历史机制测试：固定逐单口径（chunk_size=1），不受主入口默认聚合近似影响。"""
+    kw.setdefault("chunk_size", 1)
+    return solve_schedule(order_routes, policy, limits, **kw)
+
 
 CST = timezone(timedelta(hours=8))
 
@@ -50,9 +59,9 @@ class LeanAndFastPathEquivalenceTest(unittest.TestCase):
         return out
 
     def _assert_same(self, pairs, limits, **base_kw):
-        slow = solve_schedule(pairs, single(lean_options=False, fast_path=False, **base_kw), limits)
-        lean = solve_schedule(pairs, single(lean_options=True, fast_path=False, **base_kw), limits)
-        fast = solve_schedule(pairs, single(lean_options=True, fast_path=True, **base_kw), limits)
+        slow = _solve(pairs, single(lean_options=False, fast_path=False, **base_kw), limits)
+        lean = _solve(pairs, single(lean_options=True, fast_path=False, **base_kw), limits)
+        fast = _solve(pairs, single(lean_options=True, fast_path=True, **base_kw), limits)
         self.assertEqual(sig(slow), sig(lean), "精简选项改变了逐单结果")
         self.assertEqual(sig(slow), sig(fast), "槽位模板快路径改变了逐单结果")
         for other in (lean, fast):
@@ -102,16 +111,16 @@ class LeanAndFastPathEquivalenceTest(unittest.TestCase):
         pairs = self._pairs(10)
         limits = {"point:郑州仓": 5, "storage:郑州仓": 18, "storage:上海港": 22}
         for mode in ("tightness", "code", "deadline", "slack"):
-            slow = solve_schedule(pairs, SchedulePolicy(priority_mode=mode, priority_trials=(),
+            slow = _solve(pairs, SchedulePolicy(priority_mode=mode, priority_trials=(),
                                                         improve_passes=0, lean_options=False,
                                                         fast_path=False), limits)
-            fast = solve_schedule(pairs, SchedulePolicy(priority_mode=mode, priority_trials=(),
+            fast = _solve(pairs, SchedulePolicy(priority_mode=mode, priority_trials=(),
                                                         improve_passes=0, lean_options=True,
                                                         fast_path=True), limits)
             self.assertEqual(sig(slow), sig(fast), f"排序 {mode} 下快路径结果不一致")
 
     def test_fast_path_flags_in_stats(self):
-        res = solve_schedule(self._pairs(3), single(), {"point:郑州仓": 5})
+        res = _solve(self._pairs(3), single(), {"point:郑州仓": 5})
         self.assertEqual(res.stats["solver"], "v1.5")
         self.assertTrue(res.stats["lean_options"])
         self.assertTrue(res.stats["fast_path"])

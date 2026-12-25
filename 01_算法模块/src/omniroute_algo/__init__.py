@@ -51,6 +51,11 @@ from .scheduler import (ScheduleItem, SchedulePolicy, ScheduleResult,  # noqa: F
                         STATUS_LATE, STATUS_ON_TIME, STATUS_UNASSIGNED)
 from .verify import (VerifyReport, Violation, verify_schedule, waybills,  # noqa: F401
                      write_waybills_csv, items_from_csv, segment_times)
+from .aggregate import (aggregate_order_routes, expand_schedule_items,  # noqa: F401
+                        solve_schedule_aggregated)
+from .policy_advisor import (POLICY_SCHEMA, PRESETS, PolicyRecommendation,  # noqa: F401
+                             ValidationResult, get_policy_schema, recommend_policy,
+                             translate_hierarchy, validate_policy)
 
 __all__ = [
     "CostBreakdown", "OBJECTIVE_MODES", "SCORE_TERMS", "PenaltyHit", "PenaltyRule", "Weights",
@@ -70,4 +75,7 @@ __all__ = [
     "STATUS_ON_TIME", "STATUS_LATE", "STATUS_UNASSIGNED",
     "VerifyReport", "Violation", "verify_schedule", "waybills",
     "write_waybills_csv", "items_from_csv", "segment_times",
+    "aggregate_order_routes", "expand_schedule_items", "solve_schedule_aggregated",
+    "POLICY_SCHEMA", "PRESETS", "PolicyRecommendation", "ValidationResult",
+    "get_policy_schema", "recommend_policy", "translate_hierarchy", "validate_policy",
 ]

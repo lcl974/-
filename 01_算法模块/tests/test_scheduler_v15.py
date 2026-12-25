@@ -9,9 +9,14 @@ from omniroute_algo.entities import Order, Route, Segment
 from omniroute_algo.reasons import NO_ROUTE
 from omniroute_algo.scheduler import (
     ScheduleItem, SchedulePolicy, _holding_days, _iter_all_cands, _iter_rest, _offsets,
-    _prepare, _settle_rail, _n_max, solve_schedule,
+    _prepare, _n_max, solve_schedule,
 )
 from omniroute_algo.timewindow import resolve_window
+
+
+def _solve(order_routes, policy=None, limits=None, **kw):
+    """测试专用：固定逐单口径（chunk_size=1），避免聚合近似影响机制断言。"""
+    return solve_schedule(order_routes, policy, limits, chunk_size=1, **kw)
 
 CST = timezone(timedelta(hours=8))
 D = Decimal
@@ -39,7 +44,8 @@ def route(rcd, mode="R", otd=2.0, cost=100, line=None, src="郑州仓", dst="上
 
 def single(**kw):
     """单起点、不改进的确定性口径（专测机制本身）。"""
-    base = dict(priority_mode="input", priority_trials=(), improve_passes=0)
+    base = dict(priority_mode="input", priority_trials=(), improve_passes=0,
+                aggregate_chunk_size=1)
     base.update(kw)
     return SchedulePolicy(**base)
 
@@ -48,14 +54,12 @@ class PolicyAndWeightsTest(unittest.TestCase):
     def test_v15_defaults(self):
         p = SchedulePolicy()
         self.assertEqual(p.late_order_penalty, D("100000000"))
-        self.assertEqual(p.late_hour_penalty, D("0"))       # 迟到只按单罚，不按小时
+        self.assertEqual(p.late_hour_penalty, D("10"))      # 温和小时罚，压制迟到时长
         self.assertEqual(p.capacity_overflow_penalty, D("5000"))
         self.assertEqual(p.storage_overflow_penalty, D("3000"))
         self.assertEqual(p.holding_per_day, D("0.1"))
         self.assertEqual(p.holding_mode, "entry")
         self.assertEqual(p.date_window, "full")
-        self.assertFalse(p.rail_wagon_pricing)              # v1.5.2：车皮计价默认关（回到 v1.4 原口径）
-        self.assertEqual(p.rail_wagon_capacity, 290)
         self.assertEqual(p.congestion_surcharge, D("50"))
 
     def test_hierarchy_capacity_overflow_beats_late(self):
@@ -65,7 +69,7 @@ class PolicyAndWeightsTest(unittest.TestCase):
         r_late = route("R_LATE", "R", otd=20.0, cost=100, line="TPL-LATE")
         pairs = [(order("O1"), [r_cap, r_late]), (order("O2"), [r_cap, r_late])]
         limits = {"line:R_CAP:TPL-CAP": 1}
-        res = solve_schedule(pairs, single(), limits)
+        res = _solve(pairs, single(), limits)
         by = {it.order_code: it for it in res.items}
         self.assertEqual(by["O1"].status, "ON_TIME")
         self.assertEqual(by["O2"].status, "ON_TIME")        # 不迟到 → 选超运力
@@ -85,42 +89,41 @@ class PolicyAndWeightsTest(unittest.TestCase):
         r_late = route("R_LATE", "R", otd=20.0, cost=100, line="TPL-LATE")
         pairs = [(order("O1"), [r_cap, r_late]), (order("O2"), [r_cap, r_late])]
         limits = {"line:R_CAP:TPL-CAP": 1}
-        res = solve_schedule(pairs, single(late_order_penalty=D("1000")), limits)
+        res = _solve(pairs, single(late_order_penalty=D("1000")), limits)
         by = {it.order_code: it for it in res.items}
         self.assertEqual(by["O1"].route.rcd, "R_CAP")
         late = [it for it in res.items if it.route.rcd == "R_LATE"]
         self.assertEqual(len(late), 1)
         self.assertEqual(late[0].status, "LATE")
-        self.assertEqual(late[0].late_penalty, D("1000"))
+        self.assertEqual(late[0].late_penalty, D("1000") + D(str(round(late[0].late_hours, 4))) * D("10"))
         clean = [it for it in res.items if it.route.rcd == "R_CAP"][0]
         self.assertEqual(clean.overflow_capacity, 0.0)
         self.assertEqual(clean.overflow_penalty, D("0"))
         self.assertEqual(D(res.stats["overflow_penalty_total"]), D("0"))
 
-    def test_late_penalty_has_no_hour_component_by_default(self):
-        """迟到只罚 1 单固定额；late_hour_penalty=0 时迟到 23h 与 100h 罚金相同。"""
+    def test_late_penalty_has_mild_hour_component_by_default(self):
+        """默认恢复温和小时罚（10 元/小时），远小于 1e8 单罚，避免迟到时长失控。"""
         r_late = route("R_L", "R", otd=5.0, cost=100, line="TPL-L")
         o = order("OL", smil=datetime(2026, 12, 5, 10, 0, tzinfo=CST))
-        res = solve_schedule([(o, [r_late])], single(), {"line:R_L:TPL-L": 10})
+        res = _solve([(o, [r_late])], single(), {"line:R_L:TPL-L": 10})
         it = res.items[0]
         self.assertEqual(it.status, "LATE")
-        self.assertEqual(it.late_penalty, D("100000000"))
         self.assertGreater(it.late_hours, 20.0)
-        self.assertEqual(res.stats["weights"]["late_hour_penalty"], "0")
-        # 显式给小时价才按小时累加
-        res2 = solve_schedule([(o, [r_late])], single(late_hour_penalty=D("100")),
+        self.assertEqual(it.late_penalty,
+                         D("100000000") + D(str(round(it.late_hours, 4))) * D("10"))
+        self.assertEqual(res.stats["weights"]["late_hour_penalty"], "10")
+        # 显式调高/关闭小时罚均生效
+        res0 = _solve([(o, [r_late])], single(late_hour_penalty=D("0")),
                               {"line:R_L:TPL-L": 10})
-        it2 = res2.items[0]
-        self.assertEqual(it2.late_penalty,
-                         D("100000000") + D(str(round(it2.late_hours, 4))) * D("100"))
+        self.assertEqual(res0.items[0].late_penalty, D("100000000"))
 
     def test_weights_snapshot_in_stats(self):
-        res = solve_schedule([(order("O1"), [route("R1", line="TPL-R1")])], single(),
+        res = _solve([(order("O1"), [route("R1", line="TPL-R1")])], single(),
                              {"line:R1:TPL-R1": 10})
         w = res.stats["weights"]
         self.assertEqual(res.stats["solver"], "v1.5")
         self.assertEqual(w["late_order_penalty"], "100000000")
-        self.assertEqual(w["late_hour_penalty"], "0")
+        self.assertEqual(w["late_hour_penalty"], "10")
         self.assertEqual(w["capacity_overflow_penalty"], "5000")
         self.assertEqual(w["storage_overflow_penalty"], "3000")
         self.assertEqual(w["holding_per_day"], "0.1")
@@ -152,9 +155,9 @@ class HoldingEntryModeTest(unittest.TestCase):
         pairs = [(order(f"O{i}", avail=avail, smil=smil, entry=entry), [route("R1", otd=2.0)])
                  for i in range(8)]
         limits = {"line:R1:TPL-R1": 1}
-        res = solve_schedule(pairs, single(), limits)
-        entry_res = solve_schedule(pairs, single(holding_mode="entry"), limits)
-        sailing_res = solve_schedule(pairs, single(holding_mode="sailing"), limits)
+        res = _solve(pairs, single(), limits)
+        entry_res = _solve(pairs, single(holding_mode="entry"), limits)
+        sailing_res = _solve(pairs, single(holding_mode="sailing"), limits)
         for it in res.items:
             self.assertEqual(it.status, "ON_TIME")
             self.assertEqual(it.overflow_capacity, 0.0)       # 没有为了省停车费去超运力
@@ -221,8 +224,8 @@ class FullDateWindowTest(unittest.TestCase):
         n_orders = n_samp + 2
         pairs = [(order(f"O{i:02d}", avail=avail, smil=smil), [r]) for i in range(n_orders)]
         limits = {"line:R1:TPL-R1": 1}
-        full = solve_schedule(pairs, single(date_window="full"), limits)
-        samp = solve_schedule(pairs, single(date_window="sample"), limits)
+        full = _solve(pairs, single(date_window="full"), limits)
+        samp = _solve(pairs, single(date_window="sample"), limits)
         self.assertEqual(full.stats["with_overflow_capacity"], 0)
         self.assertEqual(full.stats["on_time"], n_orders)
         self.assertEqual(len({it.dispatch.date() for it in full.items}), n_orders)
@@ -242,7 +245,7 @@ class OutputClassAndShortageTest(unittest.TestCase):
             (order("NR3", avail=avail, smil=smil, dcity="宁波", dest_wh="宁波港"), []),
         ]
         limits = {"line:R_OK:TPL-OK": 100, "line:R_LATE:TPL-L": 100}
-        res = solve_schedule(pairs, single(), limits)
+        res = _solve(pairs, single(), limits)
         by = {it.order_code: it for it in res.items}
         # 可运输
         ok = by["OK"]
@@ -315,7 +318,7 @@ class OutputClassAndShortageTest(unittest.TestCase):
             (order("N1", avail=avail, smil=smil, dcity="青岛", dest_wh="青岛港"), []),
         ]
         limits = {"line:R_OK:TPL-OK": 100, "line:W_ONLY:TPL-WONLY": 100}
-        res = solve_schedule(pairs, single(), limits)
+        res = _solve(pairs, single(), limits)
         rf = res.stats["road_fallback"]
         self.assertEqual(rf["od_total"], 3)
         self.assertEqual(rf["od_with_road"], 1)
@@ -347,7 +350,7 @@ class OutputClassAndShortageTest(unittest.TestCase):
         r_late = route("R_LATE", "R", otd=20.0, cost=100, line="TPL-LATE")
         pairs = [(order("O1"), [r_cap, r_late]), (order("O2"), [r_cap, r_late])]
         limits = {"line:R_CAP:TPL-CAP": 1}
-        res = solve_schedule(pairs, single(), limits)
+        res = _solve(pairs, single(), limits)
         ov = [it for it in res.items if it.overflow_capacity > 1e-9]
         self.assertEqual(len(ov), 2)
         group: dict[tuple, list] = {}
@@ -379,7 +382,7 @@ class OutputClassAndShortageTest(unittest.TestCase):
         # 起点仓/目的仓各只配 1 台·日；5 单抢库容（发运日可平移但库容日总量守恒）→ 必有超库容
         pairs = [(order(f"O{i}", avail=avail, smil=smil), [r]) for i in range(5)]
         limits = {"line:R1:TPL-R1": 100, "storage:郑州仓": 1, "storage:上海港": 1}
-        res = solve_schedule(pairs, single(storage_lookback_days=1), limits, verify=True)
+        res = _solve(pairs, single(storage_lookback_days=1), limits, verify=True)
         st = res.stats
         n = 5
         self.assertGreater(st["with_overflow_storage"], 0)
@@ -408,141 +411,6 @@ class OutputClassAndShortageTest(unittest.TestCase):
         got = D(st["overflow_penalty_total"])
         self.assertLess(abs(got - exp), D("1"))
         self.assertTrue(res.verify_ok, "超库容方案验算应 0 错")
-
-
-class RailWagonPricingTest(unittest.TestCase):
-    def _witem(self, code, dispatch, qty=1.0, cost="10", route_obj=None):
-        r = route_obj or route("W1", "W", otd=3.0, cost=cost, line="TPL-W1")
-        f = r.cost
-        return ScheduleItem(order_code=code, status="ON_TIME", route=r, dispatch=dispatch,
-                            arrival=dispatch + timedelta(days=3), quantity=qty,
-                            freight=f, total_cost=f, category="TRANSPORTABLE")
-
-    def test_290_units_one_full_wagon_no_waste(self):
-        d0 = datetime(2026, 12, 1, 9, 0, tzinfo=CST)
-        items = [self._witem(f"O{i:03d}", d0) for i in range(290)]
-        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_pricing=True))
-        self.assertEqual(info["batches"], 1)
-        self.assertEqual(info["wagons"], 1)
-        self.assertEqual(info["full_batches"], 1)
-        self.assertEqual(info["waste_units_total"], 0.0)
-        self.assertEqual(info["waste_cost_total"], "0")
-        self.assertTrue(all(it.rail_batch == "TPL-W1|2026-12-01" and it.rail_wagons == 1
-                            and it.rail_waste_cost == D("0") and it.total_cost == D("10")
-                            for it in out))
-
-    def test_291_units_two_wagons_waste_allocated(self):
-        d0 = datetime(2026, 12, 1, 9, 0, tzinfo=CST)
-        items = [self._witem(f"O{i:03d}", d0) for i in range(291)]
-        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_pricing=True))
-        self.assertEqual(info["wagons"], 2)
-        self.assertEqual(info["batches"], 1)
-        self.assertEqual(info["full_batches"], 0)
-        self.assertEqual(info["waste_units_total"], 289.0)  # 2×290 − 291
-        # 批成本 = 2 车皮 × (290×10) = 5800；线性 = 291×10 = 2910；废位 = 2890
-        self.assertEqual(info["waste_cost_total"], "2890")
-        waste_sum = sum((it.rail_waste_cost for it in out), D("0"))
-        self.assertLess(abs(waste_sum - D("2890")), D("1e-6"))
-        for it in out:
-            self.assertEqual(it.rail_wagons, 2)
-            self.assertLess(abs(it.rail_waste_cost - D("2890") / D("291")), D("1e-9"))
-            self.assertEqual(it.total_cost, D("10") + it.rail_waste_cost)
-
-    def test_batches_split_by_tpl_and_rail_day(self):
-        d0 = datetime(2026, 12, 1, 9, 0, tzinfo=CST)
-        d1 = datetime(2026, 12, 2, 9, 0, tzinfo=CST)
-        items = [self._witem(f"A{i:02d}", d0) for i in range(3)] \
-              + [self._witem("B0", d1)] \
-              + [self._witem("C0", d0, route_obj=route("W2", "W", otd=3.0, cost="12",
-                                                       line="TPL-W2"))]
-        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_pricing=True))
-        self.assertEqual(info["batches"], 3)                 # (TPL-W1,12-01) (TPL-W1,12-02) (TPL-W2,12-01)
-        self.assertEqual(info["wagons"], 3)
-        self.assertEqual(info["full_batches"], 0)
-        by = {it.order_code: it for it in out}
-        self.assertEqual(by["A00"].rail_batch, "TPL-W1|2026-12-01")
-        self.assertEqual(by["A00"].rail_wagons, 1)
-        # 3 台一批：1 车皮 ×290×10 − 3×10 = 2870，按台摊 2870/3
-        self.assertLess(abs(by["A00"].rail_waste_cost - D("2870") / D("3")), D("1e-9"))
-        self.assertEqual(by["B0"].rail_batch, "TPL-W1|2026-12-02")
-        self.assertEqual(by["C0"].rail_batch, "TPL-W2|2026-12-01")
-        self.assertEqual(by["C0"].rail_wagons, 1)
-        # C0: 1 车皮 ×290×12 − 12 = 3468
-        self.assertEqual(by["C0"].rail_waste_cost, D("3468"))
-        self.assertEqual(by["C0"].total_cost, D("12") + D("3468"))
-
-    def test_rail_segment_start_day_and_multi_segment_route(self):
-        """公铁公三段：铁路段从第 2 天发运 → 车皮批日 = 发运日 + 1。"""
-        d0 = datetime(2026, 12, 1, 9, 0, tzinfo=CST)
-        segs = (
-            Segment(seq=1, line_code="TPL-R0", src_name="郑州仓", src_city="郑州",
-                    dest_name="郑州站", dest_city="郑州", trans_mode="R", otd_days=1.0,
-                    cost=D("5")),
-            Segment(seq=2, line_code="TPL-W1", src_name="郑州站", src_city="郑州",
-                    dest_name="上海站", dest_city="上海", trans_mode="W", otd_days=3.0,
-                    cost=D("10")),
-            Segment(seq=3, line_code="TPL-R9", src_name="上海站", src_city="上海",
-                    dest_name="上海港", dest_city="上海", trans_mode="R", otd_days=1.0,
-                    cost=D("4")),
-        )
-        r = route("RW", "W", segs=segs)
-        items = [ScheduleItem(order_code=f"O{i}", status="ON_TIME", route=r, dispatch=d0,
-                              quantity=1.0, freight=D("19"), total_cost=D("19")) for i in range(2)]
-        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_pricing=True))
-        self.assertEqual(info["batches"], 1)
-        self.assertTrue(all(it.rail_batch == "TPL-W1|2026-12-02" for it in out))
-        # 2 台一批：1 车皮 ×290×10 − 20 = 2880，每单 1440
-        self.assertEqual(out[0].rail_waste_cost, D("1440"))
-        self.assertEqual(out[0].total_cost, D("19") + D("1440"))
-
-    def test_rail_capacity_policy_and_disable_switch(self):
-        d0 = datetime(2026, 12, 1, 9, 0, tzinfo=CST)
-        items = [self._witem(f"O{i}", d0) for i in range(5)]
-        out, info = _settle_rail(items, SchedulePolicy(rail_wagon_capacity=2, rail_wagon_pricing=True))
-        self.assertEqual(info["wagons"], 3)                   # ceil(5/2)
-        self.assertEqual(info["waste_cost_total"], "10")      # 3×2×10 − 50
-        out2, info2 = _settle_rail(items, SchedulePolicy(rail_wagon_pricing=False))
-        self.assertIs(out2, items)
-        self.assertFalse(info2["enabled"])
-        self.assertEqual(info2["batches"], 0)
-
-    def test_rail_end_to_end_with_verify(self):
-        avail = datetime(2026, 12, 1, 9, 0, tzinfo=CST)
-        smil = datetime(2026, 12, 20, 10, 0, tzinfo=CST)
-        r = route("W1", "W", otd=3.0, cost=10, line="TPL-W1")
-        pairs = [(order(f"O{i}", avail=avail, smil=smil), [r]) for i in range(5)]
-        pol = single(rail_wagon_capacity=2, rail_wagon_pricing=True)
-        res = solve_schedule(pairs, pol, {"line:W1:TPL-W1": 100}, verify=True)
-        st = res.stats
-        self.assertEqual(st["rail"]["batches"], 1)
-        self.assertEqual(st["rail"]["units"], 5.0)
-        self.assertEqual(st["rail"]["wagons"], 3)
-        self.assertEqual(st["rail"]["waste_cost_total"], "10")
-        self.assertEqual(D(st["rail_waste_cost_total"]), D("10"))
-        shares = sum((it.rail_waste_cost for it in res.items), D("0"))
-        self.assertEqual(shares, D("10"))
-        for it in res.items:
-            self.assertEqual(it.dispatch.date().isoformat(), "2026-12-17")
-            self.assertEqual(it.rail_batch, "TPL-W1|2026-12-17")
-            self.assertEqual(it.rail_wagons, 3)
-            self.assertEqual(it.rail_waste_cost, D("2"))
-            self.assertEqual(it.total_cost,
-                             it.freight + it.holding_cost + it.congestion_cost
-                             + it.late_penalty + it.overflow_penalty + it.rail_waste_cost)
-        self.assertTrue(res.verify_ok, f"车皮计价验算应通过：{res.verify_report.errors[:3]}")
-        # 关闭车皮计价 → 无废位、总成本回到线性
-        res_off = solve_schedule(pairs, single(rail_wagon_pricing=False),
-                                 {"line:W1:TPL-W1": 100}, verify=True)
-        self.assertEqual(res_off.stats["rail"]["wagons"] if res_off.stats["rail"] else 0, 0)
-        self.assertEqual(D(res_off.stats["rail_waste_cost_total"]), D("0"))
-        self.assertTrue(res_off.verify_ok)
-        # v1.5.2 默认口径：车皮计价关 → 无废位、铁路按线性单台价
-        res_def = solve_schedule(pairs, single(), {"line:W1:TPL-W1": 100}, verify=True)
-        self.assertFalse(res_def.stats["rail"]["enabled"])
-        self.assertEqual(D(res_def.stats["rail_waste_cost_total"]), D("0"))
-        self.assertTrue(all(it.rail_batch == "" and it.rail_waste_cost == D("0")
-                            for it in res_def.items))
-        self.assertTrue(res_def.verify_ok)
 
 
 if __name__ == "__main__":

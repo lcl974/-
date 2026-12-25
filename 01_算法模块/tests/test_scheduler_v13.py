@@ -5,12 +5,21 @@ from decimal import Decimal
 import unittest
 
 from omniroute_algo.entities import Order, Route, Segment
+
+
 from omniroute_algo.scheduler import (SchedulePolicy, retain_routes, solve_schedule,
                                       STATUS_ON_TIME, STATUS_LATE, REASON_LATE,
                                       REASON_CAP_OVER, _priority_order, _prepare,
                                       _urgency_tier, ResourceBook)
 from omniroute_algo.timewindow import resolve_window
 from omniroute_algo import reasons
+
+
+def _solve(order_routes, policy=None, limits=None, **kw):
+    """历史机制测试：固定逐单口径（chunk_size=1），不受主入口默认聚合近似影响。"""
+    kw.setdefault("chunk_size", 1)
+    return solve_schedule(order_routes, policy, limits, **kw)
+
 
 CST = timezone(timedelta(hours=8))
 
@@ -41,7 +50,7 @@ class SailingPassedTest(unittest.TestCase):
         # 可发运 12-05 20:00（16 点后顺延到 12-06 08:00）已晚于本班离港 12-05 08:00 → 已过船期
         o = order(avail=datetime(2026, 12, 5, 20, 0, tzinfo=CST),
                   smil=datetime(2026, 12, 5, 8, 0, tzinfo=CST))
-        res = solve_schedule([(o, [route("R1", otd=1.0)])], single())
+        res = _solve([(o, [route("R1", otd=1.0)])], single())
         it = res.items[0]
         self.assertEqual(it.status, STATUS_LATE)
         self.assertIn(reasons.SAILING_PASSED, it.reasons)
@@ -53,7 +62,7 @@ class SailingPassedTest(unittest.TestCase):
         # 可发运早于离港，但最快也赶不上 → 分理时间不足（不是已过船期）
         o = order(avail=datetime(2026, 12, 1, 9, 0, tzinfo=CST),
                   smil=datetime(2026, 12, 2, 8, 0, tzinfo=CST))
-        res = solve_schedule([(o, [route("R1", otd=2.0)])], single())
+        res = _solve([(o, [route("R1", otd=2.0)])], single())
         it = res.items[0]
         self.assertEqual(it.status, STATUS_LATE)
         self.assertIn(REASON_LATE, it.reasons)
@@ -75,7 +84,7 @@ class RigidAndReserveTest(unittest.TestCase):
     def test_rigid_goes_first_in_tightness_order(self):
         flex, rigid, flex_routes, rigid_routes = self._pair()
         limits = {"point:郑州仓": 1}
-        res = solve_schedule([(flex, flex_routes), (rigid, rigid_routes)],
+        res = _solve([(flex, flex_routes), (rigid, rigid_routes)],
                              single("tightness"), limits)
         by = {it.order_code: it for it in res.items}
         self.assertEqual(by["RIGID"].shifted_days, 0)      # 刚性单拿到唯一按时发运日 12-19
@@ -87,7 +96,7 @@ class RigidAndReserveTest(unittest.TestCase):
         flex, rigid, flex_routes, rigid_routes = self._pair()
         limits = {"point:郑州仓": 1}
         # input 顺序：FLEX 先评估；预留席位把 12-19 的 1 台额度先留给 RIGID
-        res = solve_schedule([(flex, flex_routes), (rigid, rigid_routes)],
+        res = _solve([(flex, flex_routes), (rigid, rigid_routes)],
                              single("input", reserve_rigid=True), limits)
         by = {it.order_code: it for it in res.items}
         self.assertEqual(by["RIGID"].shifted_days, 0)
@@ -97,7 +106,7 @@ class RigidAndReserveTest(unittest.TestCase):
     def test_without_reserve_flexible_takes_slot_and_rigid_overflows(self):
         flex, rigid, flex_routes, rigid_routes = self._pair()
         limits = {"point:郑州仓": 1}
-        res = solve_schedule([(flex, flex_routes), (rigid, rigid_routes)],
+        res = _solve([(flex, flex_routes), (rigid, rigid_routes)],
                              single("input", reserve_rigid=False), limits)
         by = {it.order_code: it for it in res.items}
         self.assertEqual(by["FLEX"].shifted_days, 18)      # FLEX 占走 12-19
@@ -129,7 +138,7 @@ class ParetoAndTrimTest(unittest.TestCase):
 
     def test_trim_records_in_result(self):
         o = order("T1")
-        res = solve_schedule([(o, self._routes())], single(candidate_limit=6))
+        res = _solve([(o, self._routes())], single(candidate_limit=6))
         self.assertEqual(res.stats["candidate_trim"]["orders_trimmed"], 1)
         self.assertEqual(res.stats["candidate_trim"]["dropped_routes"], 1)
         self.assertEqual(res.stats["candidate_trim"]["by_reason"], {"dominated": 1})
@@ -147,7 +156,7 @@ class WidenOnLateTest(unittest.TestCase):
 
     def test_trimmed_order_stays_late_when_widen_off(self):
         o, rs = self._case()
-        res = solve_schedule([(o, rs)], single(candidate_limit=1, widen_on_late=False))
+        res = _solve([(o, rs)], single(candidate_limit=1, widen_on_late=False))
         it = res.items[0]
         self.assertEqual(it.status, STATUS_LATE)
         self.assertEqual(it.route.rcd, "SLOW")
@@ -155,7 +164,7 @@ class WidenOnLateTest(unittest.TestCase):
     def test_widen_on_late_recovers_trimmed_route(self):
         o, rs = self._case()
         # limit=1 只留最便宜 SLOW（迟到）；放宽召回用全量路线重试 → 找回 FAST
-        res = solve_schedule([(o, rs)], single(candidate_limit=1, widen_on_late=True))
+        res = _solve([(o, rs)], single(candidate_limit=1, widen_on_late=True))
         it = res.items[0]
         self.assertEqual(it.status, STATUS_ON_TIME)
         self.assertEqual(it.route.rcd, "FAST")

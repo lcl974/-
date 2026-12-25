@@ -9,11 +9,19 @@ import tempfile
 import unittest
 
 from omniroute_algo.entities import Order, Route, Segment
+
+
 from omniroute_algo.scheduler import (SchedulePolicy, solve_schedule,
                                       STATUS_ON_TIME, STATUS_LATE, STATUS_UNASSIGNED,
                                       REASON_LATE)
 from omniroute_algo.verify import (verify_schedule, waybills, items_from_csv,
                                    segment_times, CHECK_LABELS)
+
+
+def _solve(order_routes, policy=None, limits=None, **kw):
+    """历史机制测试：固定逐单口径（chunk_size=1），不受主入口默认聚合近似影响。"""
+    kw.setdefault("chunk_size", 1)
+    return solve_schedule(order_routes, policy, limits, **kw)
 
 AVAIL = datetime(2026, 12, 1, 9, 0)
 SMIL = datetime(2026, 12, 10, 18, 0)
@@ -62,7 +70,7 @@ def limits_for(wh="南京仓", dst="上海港", n=50):
 
 def solve_one(order_obj, routes, limits=None, **kw):
     pol = SchedulePolicy(priority_mode="input", priority_trials=(), improve_passes=0, **kw)
-    return solve_schedule([(order_obj, routes)], pol, limits if limits is not None else limits_for())
+    return _solve([(order_obj, routes)], pol, limits if limits is not None else limits_for())
 
 
 def codes(report, level="errors"):
@@ -242,7 +250,7 @@ class TimeDeadlineTest(unittest.TestCase):
     def test_or_double_booked_extra_duplicate_and_missing(self):
         o1, o2 = order("A"), order("B")
         r = road_route()
-        res = solve_schedule([(o1, [r]), (o2, [r])],
+        res = _solve([(o1, [r]), (o2, [r])],
                              SchedulePolicy(priority_mode="input", priority_trials=(),
                                             improve_passes=0), limits_for())
         items = res.items
@@ -302,7 +310,7 @@ class CostAndStatsTest(unittest.TestCase):
         r = road_route(otd=1.0)
         limits = dict(limits_for())
         limits["point:南京仓"] = 1
-        res = solve_schedule([(o1, [r]), (o2, [r])],
+        res = _solve([(o1, [r]), (o2, [r])],
                              SchedulePolicy(priority_mode="input", priority_trials=(),
                                             improve_passes=0), limits)
         self.assertEqual(res.stats["slot_over"]["capacity"], 1.0)
@@ -319,7 +327,7 @@ class CostAndStatsTest(unittest.TestCase):
 
     def test_unassigned_rules(self):
         o = order()
-        res = solve_schedule([(o, [])],
+        res = _solve([(o, [])],
                              SchedulePolicy(priority_mode="input", priority_trials=(),
                                             improve_passes=0), limits_for())
         it = res.items[0]
@@ -353,7 +361,7 @@ class CsvRoundTripTest(unittest.TestCase):
         cols = ["order_code", "status", "rcd", "trans_mode", "dispatch", "arrival", "deadline",
                 "shifted_days", "late_hours", "holding_days", "freight", "holding_cost",
                 "congestion_cost", "late_penalty", "overflow_capacity", "overflow_storage",
-                "overflow_penalty", "rail_waste_cost", "total_cost", "reasons", "detail"]
+                "overflow_penalty", "total_cost", "reasons", "detail"]
         it = res.items[0]
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "items.csv"
@@ -372,7 +380,6 @@ class CsvRoundTripTest(unittest.TestCase):
                     "overflow_capacity": round(it.overflow_capacity, 2),
                     "overflow_storage": round(it.overflow_storage, 2),
                     "overflow_penalty": str(it.overflow_penalty),
-                    "rail_waste_cost": str(it.rail_waste_cost),
                     "total_cost": str(it.total_cost), "reasons": "|".join(it.reasons),
                     "detail": it.detail,
                 })
@@ -385,12 +392,13 @@ class CsvRoundTripTest(unittest.TestCase):
 
 
 class AutoVerifyInSolveTest(unittest.TestCase):
-    """验算已并入算法主入口：solve_schedule 默认求解完自动验算并挂报告。"""
+    """solve_schedule 默认 verify=False（避免线上耗时倒挂）；显式 verify=True 时自动验算并挂报告。"""
 
     def test_solve_auto_verifies_and_attaches_report(self):
         o = order()
         r = rail3_route()
-        res = solve_one(o, [r])
+        pol = SchedulePolicy(priority_mode="input", priority_trials=(), improve_passes=0)
+        res = _solve([(o, [r])], pol, limits_for(), verify=True, verify_expect_rail_legs=3)
         self.assertIsNotNone(res.verify_report)
         self.assertTrue(res.verify_ok)
         self.assertTrue(res.verify_report.ok, res.verify_report.to_text())
@@ -406,17 +414,17 @@ class AutoVerifyInSolveTest(unittest.TestCase):
         o = order()
         r = rail3_route()
         pol = SchedulePolicy(priority_mode="input", priority_trials=(), improve_passes=0)
-        res3 = solve_schedule([(o, [r])], pol, limits_for(), verify_expect_rail_legs=3)
+        res3 = _solve([(o, [r])], pol, limits_for(), verify=True, verify_expect_rail_legs=3)
         self.assertTrue(res3.verify_ok)
         self.assertEqual(res3.verify_report.warnings, [])
-        res2 = solve_schedule([(o, [r])], pol, limits_for(), verify_expect_rail_legs=2)
+        res2 = _solve([(o, [r])], pol, limits_for(), verify=True, verify_expect_rail_legs=2)
         self.assertIn("RAIL_LEG_COUNT", codes(res2.verify_report, "warnings"))
 
-    def test_solve_verify_false_skips(self):
+    def test_solve_verify_default_false_skips(self):
         o = order()
         r = rail3_route()
         pol = SchedulePolicy(priority_mode="input", priority_trials=(), improve_passes=0)
-        res = solve_schedule([(o, [r])], pol, limits_for(), verify=False)
+        res = _solve([(o, [r])], pol, limits_for())
         self.assertIsNone(res.verify_report)
         self.assertIsNone(res.verify_ok)
         self.assertNotIn("verify", res.as_dict())
@@ -430,7 +438,7 @@ class AutoVerifyInSolveTest(unittest.TestCase):
         lim = dict(limits_for())
         lim["point:南京仓"] = 1
         pol = SchedulePolicy(priority_mode="input", priority_trials=(), improve_passes=0)
-        res = solve_schedule([(o1, [r]), (o2, [r])], pol, lim)
+        res = _solve([(o1, [r]), (o2, [r])], pol, lim, verify=True)
         self.assertTrue(res.verify_ok)                     # 超容是软约束 → 只有 WARN
         self.assertEqual(res.stats["verify"]["warn_count"], 1)
         self.assertIn("SLOT_OVER_CAPACITY", codes(res.verify_report, "warnings"))

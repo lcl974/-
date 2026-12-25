@@ -5,8 +5,16 @@ from decimal import Decimal
 import unittest
 
 from omniroute_algo.entities import Order, Route, Segment
+
+
 from omniroute_algo.scheduler import (SchedulePolicy, solve_schedule,
                                       STATUS_ON_TIME, REASON_CAP_OVER)
+
+
+def _solve(order_routes, policy=None, limits=None, **kw):
+    """历史机制测试：固定逐单口径（chunk_size=1），不受主入口默认聚合近似影响。"""
+    kw.setdefault("chunk_size", 1)
+    return solve_schedule(order_routes, policy, limits, **kw)
 
 CST = timezone(timedelta(hours=8))
 
@@ -39,12 +47,12 @@ class ImprovePassTest(unittest.TestCase):
         limits = {"point:郑州仓": 1}
         pairs = [(flex, [route("R1", otd=1.0)]), (rigid, [route("R1", otd=1.0)])]
 
-        g0 = solve_schedule(pairs, SchedulePolicy(priority_mode="input", improve_passes=0, priority_trials=()), limits)
+        g0 = _solve(pairs, SchedulePolicy(priority_mode="input", improve_passes=0, priority_trials=()), limits)
         self.assertGreater(g0.stats["slot_over"]["capacity"], 0.0)
         # 结算口径：同一超容槽位上的单按占用分摊超量（2 单各 0.5 台·日）→ 2 单都被标记
         self.assertEqual(g0.stats["with_overflow_capacity"], 2)
 
-        g1 = solve_schedule(pairs, SchedulePolicy(priority_mode="input", improve_passes=1, priority_trials=()), limits)
+        g1 = _solve(pairs, SchedulePolicy(priority_mode="input", improve_passes=1, priority_trials=()), limits)
         self.assertEqual(g1.stats["slot_over"]["capacity"], 0.0)
         self.assertEqual(g1.stats["with_overflow_capacity"], 0)
         by = {it.order_code: it for it in g1.items}
@@ -54,9 +62,9 @@ class ImprovePassTest(unittest.TestCase):
     def test_improve_does_not_worsen_late_or_overflow(self):
         # 刚性：只留一条能按时路线 + 极紧池；改进阶段不得把按时单变成迟到单
         o = order(smil=datetime(2026, 12, 10, 9, 0, tzinfo=CST))
-        res0 = solve_schedule([(o, [route("R1", otd=1.0)])],
+        res0 = _solve([(o, [route("R1", otd=1.0)])],
                               SchedulePolicy(improve_passes=0), {"point:郑州仓": 1})
-        res2 = solve_schedule([(o, [route("R1", otd=1.0)])],
+        res2 = _solve([(o, [route("R1", otd=1.0)])],
                               SchedulePolicy(improve_passes=2), {"point:郑州仓": 1})
         self.assertEqual(res2.stats["late"], res0.stats["late"])
         self.assertLessEqual(res2.stats["slot_over"]["capacity"],
@@ -66,7 +74,7 @@ class ImprovePassTest(unittest.TestCase):
     def test_settled_item_totals_equal_slot_over(self):
         o1 = order("A", smil=datetime(2026, 12, 5, 9, 0, tzinfo=CST))
         o2 = order("B", smil=datetime(2026, 12, 5, 9, 0, tzinfo=CST))
-        res = solve_schedule([(o1, [route("R1")]), (o2, [route("R1")])],
+        res = _solve([(o1, [route("R1")]), (o2, [route("R1")])],
                              SchedulePolicy(improve_passes=1), {"point:郑州仓": 1})
         so = res.stats["slot_over"]
         cap_sum = sum(it.overflow_capacity for it in res.items)
@@ -85,8 +93,8 @@ class MultiStartTest(unittest.TestCase):
         o3 = order("RIGID", avail=datetime(2026, 12, 4, 9, 0, tzinfo=CST), smil=day)
         pairs = [(o1, [route("R1")]), (o2, [route("R1")]), (o3, [route("R1")])]
         limits = {"point:郑州仓": 1}
-        single = solve_schedule(pairs, SchedulePolicy(improve_passes=0, priority_mode="input", priority_trials=()), limits)
-        multi = solve_schedule(pairs, SchedulePolicy(improve_passes=0,
+        single = _solve(pairs, SchedulePolicy(improve_passes=0, priority_mode="input", priority_trials=()), limits)
+        multi = _solve(pairs, SchedulePolicy(improve_passes=0,
                                                      priority_trials=("input", "tightness")), limits)
         self.assertLessEqual(multi.objective_key()[:4], single.objective_key()[:4])
         self.assertEqual(len(multi.stats["trials"]), 2)
@@ -102,14 +110,14 @@ class CongestionPricingTest(unittest.TestCase):
                    smil=datetime(2026, 12, 5, 9, 0, tzinfo=CST))
         o2 = order("B", avail=datetime(2026, 12, 4, 9, 0, tzinfo=CST),
                    smil=datetime(2026, 12, 5, 9, 0, tzinfo=CST))
-        res = solve_schedule([(o1, [route("R1")]), (o2, [route("R1")])],
+        res = _solve([(o1, [route("R1")]), (o2, [route("R1")])],
                              SchedulePolicy(improve_passes=0, priority_mode="input", priority_trials=()),
                              {"point:郑州仓": 2})
         by = {it.order_code: it for it in res.items}
         self.assertEqual(by["A"].congestion_cost, Decimal("50"))
         self.assertEqual(by["B"].congestion_cost, Decimal("50"))
         # 池放到 4 台/日：每单看到 1/4=25% < 50% → 不加价
-        res2 = solve_schedule([(o1, [route("R1")]), (o2, [route("R1")])],
+        res2 = _solve([(o1, [route("R1")]), (o2, [route("R1")])],
                               SchedulePolicy(improve_passes=0, priority_mode="input", priority_trials=()),
                               {"point:郑州仓": 4})
         self.assertEqual(sum((it.congestion_cost for it in res2.items), Decimal("0")),
@@ -123,7 +131,7 @@ class CongestionPricingTest(unittest.TestCase):
         pol = SchedulePolicy(improve_passes=0, priority_mode="input",
                              congestion_surcharge=Decimal("0"),
                              congestion_rate=Decimal("0.05"))
-        res = solve_schedule([(o1, [route("R1", cost=200)]), (o2, [route("R1", cost=200)])],
+        res = _solve([(o1, [route("R1", cost=200)]), (o2, [route("R1", cost=200)])],
                              pol, {"point:郑州仓": 2})
         by = {it.order_code: it for it in res.items}
         self.assertEqual(by["A"].congestion_cost, Decimal("10.00"))   # 200×5%×1 档

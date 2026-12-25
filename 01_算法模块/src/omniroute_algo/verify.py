@@ -336,9 +336,6 @@ def items_from_csv(path: str | Path) -> list[ScheduleItem]:
                 overflow_storage=float(row.get("overflow_storage") or 0.0),
                 overflow_penalty=Decimal(row.get("overflow_penalty") or "0"),
                 total_cost=Decimal(row.get("total_cost") or "0"),
-                rail_batch=(row.get("rail_batch") or ""),
-                rail_wagons=int(float(row.get("rail_wagons") or 0)),
-                rail_waste_cost=Decimal(row.get("rail_waste_cost") or "0"),
                 reasons=tuple(reasons),
                 detail=row.get("detail") or "",
             ))
@@ -425,48 +422,95 @@ def _item_requirements(order: Order, route: Route, dispatch: datetime, arrival: 
 
 
 def _recompute_resources(items, orders, routes_by_code, pools, policy):
-    """独立累加池日占用 → 超容池日与逐单占用回执。"""
-    usage: dict[tuple[str, int], float] = defaultdict(float)
-    limits: dict[tuple[str, int], float | None] = {}
-    kind_of: dict[str, str] = {}
-    per_item: dict[str, dict[tuple[str, int], float]] = {}
+    """独立累加池日占用 → 超容池日（整数键 + 池解析缓存优化）。"""
+    _DS = 1_000_000
+    usage: dict[int, float] = {}
+    limits: dict[int, float | None] = {}
+    pids: dict[str, int] = {}
+    names: list[str] = []
+    kind_of: list[str] = []
+    resolve_cache: dict[tuple, tuple[int, float | None]] = {}
+    # 静态池（无限期生效）按 (key, fb) 缓存，避免每槽重复构造 date.fromordinal
+    static_pools: dict[str, bool] = {}
+    for pk, pobj in pools.items():
+        static_pools[pk] = (
+            pobj.limit is None
+            or (not pobj.start_date and not pobj.end_date)
+        )
+
+    def _pid(pool_name: str, kind: str) -> int:
+        p = pids.get(pool_name)
+        if p is None:
+            p = len(names)
+            pids[pool_name] = p
+            names.append(pool_name)
+            kind_of.append(kind)
+        return p
+
+    win_cache: dict[str, object] = {}
     for it in items:
         if it.status == STATUS_UNASSIGNED or it.route is None or it.dispatch is None:
             continue
-        o = orders.get(it.order_code)
+        code = it.order_code
+        o = orders.get(code)
         if o is None:
             continue
         route = it.route
         if not route.segments:
-            route = routes_by_code.get(it.order_code, {}).get(route.rcd)
+            route = routes_by_code.get(code, {}).get(route.rcd)
             if route is None:
                 continue
         arrival = it.arrival or (it.dispatch + timedelta(days=float(route.otd_days)))
-        w = resolve_window(o, hard=False, mode=policy.deadline_mode,
-                           cutoff_hour=policy.late_cutoff_hour,
-                           shift_hours=policy.late_shift_hours)
-        mine: dict[tuple[str, int], float] = defaultdict(float)
+        w = win_cache.get(code)
+        if w is None:
+            w = resolve_window(o, hard=False, mode=policy.deadline_mode,
+                               cutoff_hour=policy.late_cutoff_hour,
+                               shift_hours=policy.late_shift_hours)
+            win_cache[code] = w
         for kind, key, fb, day_o, qty in _item_requirements(o, route, it.dispatch, arrival,
                                                              w.deadline, policy):
-            pool, lim = _resolve_pool(pools, key, fb, date.fromordinal(day_o))
-            if pool is None:
+            is_static = static_pools.get(key, True) and (not fb or static_pools.get(fb, True))
+            ck = (key, fb) if is_static else (key, fb, day_o)
+            hit = resolve_cache.get(ck)
+            if hit is None:
+                day_obj = None if is_static else date.fromordinal(day_o)
+                pool_name: str | None = None
+                lim: float | None = None
+                for k in (key, fb):
+                    if not k:
+                        continue
+                    p = pools.get(k)
+                    if p is not None and (p.limit is None or is_static or p.applies_on(day_obj)):
+                        pool_name, lim = k, p.limit
+                        break
+                if pool_name is None:
+                    hit = (-1, None)
+                else:
+                    hit = (_pid(pool_name, kind), lim)
+                resolve_cache[ck] = hit
+            pid, lim = hit
+            if pid < 0:
                 continue
-            usage[(pool, day_o)] += qty
-            limits[(pool, day_o)] = lim
-            kind_of[pool] = kind
-            if kind == "capacity":
-                mine[(pool, day_o)] += qty
-        per_item[it.order_code] = mine
+            uk = pid * _DS + day_o
+            prev = usage.get(uk)
+            if prev is None:
+                usage[uk] = qty
+                limits[uk] = lim
+            else:
+                usage[uk] = prev + qty
 
     over_cap = over_sto = 0.0
     over_rows: list[dict] = []
-    for (pool, day_o), q in usage.items():
-        lim = limits.get((pool, day_o))
+    for uk, q in usage.items():
+        lim = limits.get(uk)
         if lim is None:
             continue
         ex = q - lim
         if ex > 1e-9:
-            if kind_of.get(pool) == "capacity":
+            pid = uk // _DS
+            day_o = uk % _DS
+            pool = names[pid]
+            if kind_of[pid] == "capacity":
                 over_cap += ex
                 code = "SLOT_OVER_CAPACITY"
             else:
@@ -475,7 +519,7 @@ def _recompute_resources(items, orders, routes_by_code, pools, policy):
             over_rows.append({"code": code, "pool": pool, "day": date.fromordinal(day_o).isoformat(),
                               "used": round(q, 2), "limit": lim, "over": round(ex, 2)})
     return {"usage": usage, "over_cap": round(over_cap, 2), "over_sto": round(over_sto, 2),
-            "over_rows": over_rows, "per_item": per_item}
+            "over_rows": over_rows}
 
 
 # ---------------------------------------------------------------- 主验算
@@ -824,7 +868,7 @@ def verify_schedule(result, order_routes, *, limits: Mapping | None = None, book
                 rep.add(WARN, "CONGESTION_COST_ODD", code,
                         f"拥挤加价 {it.congestion_cost} 不是 {base}×档位(0~4)")
         exp_total = (it.freight + it.holding_cost + it.congestion_cost
-                     + it.late_penalty + it.overflow_penalty + it.rail_waste_cost)
+                     + it.late_penalty + it.overflow_penalty)
         if abs(it.total_cost - exp_total) > TOL_MONEY:
             rep.add(ERROR, "TOTAL_COST_MISMATCH", code,
                     f"总成本 {it.total_cost} ≠ 各项之和 {exp_total}")
@@ -871,41 +915,6 @@ def verify_schedule(result, order_routes, *, limits: Mapping | None = None, book
         sum_hold_days += it.holding_days
         sum_cap_share += it.overflow_capacity
         sum_sto_share += it.overflow_storage
-
-    # ---- 铁路车皮计价 独立复算（v1.5）：车皮数=ceil(台数/290)、废位成本分摊 ----
-    if getattr(policy, "rail_wagon_pricing", False):
-        Q = int(policy.rail_wagon_capacity or 290)
-        rb: dict[tuple, list] = {}
-        for it in items:
-            if it.status not in (STATUS_ON_TIME, STATUS_LATE):
-                continue
-            if it.route is None or it.dispatch is None:
-                continue
-            for seg, (a, _b) in zip(it.route.segments, it.route.offsets()):
-                if (seg.trans_mode or "").upper() == "W" and seg.line_code:
-                    rd = _ord(it.dispatch + timedelta(days=float(a)))
-                    ent = rb.get((seg.line_code, rd))
-                    if ent is None:
-                        rb[(seg.line_code, rd)] = [float(it.quantity or 1.0), seg.cost, [it]]
-                    else:
-                        ent[0] += float(it.quantity or 1.0)
-                        ent[2].append(it)
-        for (tpl, rd), (n, c, its) in rb.items():
-            wagons = max(1, int(math.ceil(n / Q - 1e-9)))
-            waste = c * Q * wagons - c * Decimal(str(round(n, 6)))
-            if waste < ZERO:
-                waste = ZERO
-            label = f"{tpl}|{date.fromordinal(rd).isoformat()}"
-            for it in its:
-                if it.rail_batch != label or it.rail_wagons != wagons:
-                    rep.add(ERROR, "RAIL_BATCH_MISMATCH", it.order_code,
-                            f"车皮批 {it.rail_batch}×{it.rail_wagons} 应为 {label}×{wagons}")
-                    break
-                share = waste * Decimal(str(it.quantity or 1.0)) / Decimal(str(round(n, 6)))
-                if abs(it.rail_waste_cost - share) > TOL_MONEY:
-                    rep.add(ERROR, "RAIL_WASTE_MISMATCH", it.order_code,
-                            f"车皮废位分摊 {it.rail_waste_cost} 应为 {share}")
-                    break
 
     # ---- 资源独立复算 ----
     pools = _pool_map(limits, book) if check_resources else None
